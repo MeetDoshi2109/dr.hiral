@@ -138,6 +138,7 @@ CREATE TABLE IF NOT EXISTS bills (
   is_first_visit BOOLEAN DEFAULT FALSE,
   notes         TEXT,
   status        TEXT DEFAULT 'received',
+  payment_mode  TEXT DEFAULT 'cash',
   created_at    TIMESTAMPTZ DEFAULT NOW()
 );
 -- ── Push Subscriptions ───────────────────────────────

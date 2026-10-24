@@ -81,12 +81,16 @@ if (usePostgres) {
               is_first_visit BOOLEAN DEFAULT FALSE,
               notes         TEXT,
               status        TEXT DEFAULT 'received',
+              payment_mode  TEXT DEFAULT 'cash',
               created_at    TIMESTAMPTZ DEFAULT NOW()
             )
           `);
         })
         .then(() => {
           return pgPool.query("ALTER TABLE bills ADD COLUMN IF NOT EXISTS status TEXT DEFAULT 'received'");
+        })
+        .then(() => {
+          return pgPool.query("ALTER TABLE bills ADD COLUMN IF NOT EXISTS payment_mode TEXT DEFAULT 'cash'");
         })
         .then(() => {
           return pgPool.query("ALTER TABLE patients ADD COLUMN IF NOT EXISTS hahnemannian_classification TEXT");
@@ -351,11 +355,16 @@ function initSQLite() {
           is_first_visit INTEGER DEFAULT 0,
           notes         TEXT,
           status        TEXT DEFAULT 'received',
+          payment_mode  TEXT DEFAULT 'cash',
           created_at    TEXT DEFAULT CURRENT_TIMESTAMP
         )
       `);
 
       sqliteDb.run("ALTER TABLE bills ADD COLUMN status TEXT DEFAULT 'received'", (err) => {
+        // Ignore error if column already exists
+      });
+
+      sqliteDb.run("ALTER TABLE bills ADD COLUMN payment_mode TEXT DEFAULT 'cash'", (err) => {
         // Ignore error if column already exists
       });
 
@@ -563,9 +572,11 @@ async function queryFirestore(text, params = []) {
     });
     
     const docId = params[params.length - 1];
-    updates.last_visit = new Date().toISOString();
+    if (tableName === 'patients') {
+      updates.last_visit = new Date().toISOString();
+    }
     
-    await firestore.collection(tableName).doc(docId).update(updates);
+    await firestore.collection(tableName).doc(docId).set(updates, { merge: true });
     
     const updatedDoc = await firestore.collection(tableName).doc(docId).get();
     return { rows: [{ id: docId, ...updatedDoc.data() }] };

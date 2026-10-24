@@ -89,7 +89,9 @@ const API = {
   // Bills
   getBills:   (pid) => API.get(`/api/bills${pid ? `?patient_id=${pid}` : ''}`),
   createBill: (data) => API.post('/api/bills', data),
+  rectifyBill: (id, data) => API.put(`/api/bills/${id}`, data),
   updateBillStatus: (id, status) => API.patch(`/api/bills/${id}/status`, { status }),
+  updateBillMode: (id, payment_mode) => API.patch(`/api/bills/${id}/mode`, { payment_mode }),
   deleteBill: (id) => API.delete(`/api/bills/${id}`),
 };
 
