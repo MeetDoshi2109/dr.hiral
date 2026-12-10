@@ -297,9 +297,17 @@ async function renderPatient(p) {
     </div>
   </div>`;
 
+  const fmtAge = (age, unit) => {
+    if (age === null || age === undefined || age === '') return '—';
+    const n = Number(age);
+    const u = String(unit || 'years').toLowerCase();
+    if (u === 'days') return `${age} ${n === 1 ? 'day' : 'days'}`;
+    if (u === 'months') return `${age} ${n === 1 ? 'month' : 'months'}`;
+    return `${age} ${n === 1 ? 'yr' : 'yrs'}`;
+  };
   // Info Grid
   const fields = [
-    ['Age', p.age || '—', 'cake'],
+    ['Age', fmtAge(p.age, p.age_unit), 'cake'],
     ['Gender', p.gender || '—', 'wc'],
     ['Blood Group', p.blood_group || '—', 'bloodtype'],
     ['Hahnemannian Classification', p.hahnemannian_classification || '—', 'clinical_notes'],

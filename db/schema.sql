@@ -10,6 +10,7 @@ CREATE TABLE IF NOT EXISTS patients (
   id            TEXT PRIMARY KEY DEFAULT 'PAT-' || upper(substr(md5(random()::text), 1, 8)),
   name          TEXT NOT NULL,
   age           INTEGER,
+  age_unit      TEXT DEFAULT 'years',
   gender        TEXT,
   phone         TEXT,
   email         TEXT,

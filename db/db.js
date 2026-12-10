@@ -96,6 +96,9 @@ if (usePostgres) {
           return pgPool.query("ALTER TABLE patients ADD COLUMN IF NOT EXISTS hahnemannian_classification TEXT");
         })
         .then(() => {
+          return pgPool.query("ALTER TABLE patients ADD COLUMN IF NOT EXISTS age_unit TEXT DEFAULT 'years'");
+        })
+        .then(() => {
           return pgPool.query("ALTER TABLE patients ADD COLUMN IF NOT EXISTS proforma_data JSONB DEFAULT '{}'");
         })
         .then(() => {
@@ -243,6 +246,7 @@ function initSQLite() {
           id            TEXT PRIMARY KEY,
           name          TEXT NOT NULL,
           age           INTEGER,
+          age_unit      TEXT DEFAULT 'years',
           gender        TEXT,
           phone         TEXT,
           email         TEXT,
@@ -387,6 +391,7 @@ function initSQLite() {
       sqliteDb.run("ALTER TABLE patients ADD COLUMN hahnemannian_classification TEXT", (err) => {
         // Ignore error if column already exists
       });
+      sqliteDb.run("ALTER TABLE patients ADD COLUMN age_unit TEXT DEFAULT 'years'", () => {});
 
       sqliteDb.run("ALTER TABLE patients ADD COLUMN proforma_data TEXT DEFAULT '{}'", (err) => {
         // Ignore error if column already exists

@@ -39,7 +39,7 @@ router.get('/lookup', async (req, res) => {
     const queryId = id.trim();
     const queryPhone = phone.trim();
     const { rows } = await db.query(
-      `SELECT id, name, age, gender, phone, email, blood_group, address, chief_complaint, history, notes, vitals, proforma_data 
+      `SELECT id, name, age, age_unit, gender, phone, email, blood_group, address, chief_complaint, history, notes, vitals, proforma_data 
        FROM patients 
        WHERE id = $1 AND phone = $2 LIMIT 1`,
       [queryId, queryPhone]
@@ -93,11 +93,12 @@ router.get('/:id', requirePatientOrDoctorAuth, async (req, res) => {
 // POST /api/patients  — create
 router.post('/', requireReceptionistOrDoctorAuth, async (req, res) => {
   try {
-    const { name,age,gender,phone,email,blood_group,address,chief_complaint,history,notes,vitals,proforma_data,hahnemannian_classification } = req.body;
+    const { name,age,age_unit,gender,phone,email,blood_group,address,chief_complaint,history,notes,vitals,proforma_data,hahnemannian_classification } = req.body;
+    const validAgeUnit = ['days', 'months', 'years'].includes((age_unit || '').toLowerCase()) ? age_unit.toLowerCase() : 'years';
     const { rows } = await db.query(
-      `INSERT INTO patients (name,age,gender,phone,email,blood_group,address,chief_complaint,history,notes,vitals,proforma_data,hahnemannian_classification)
-       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13) RETURNING *`,
-      [name,age,gender,phone,email,blood_group,address,chief_complaint,history,notes,JSON.stringify(vitals||{}),JSON.stringify(proforma_data||{}),hahnemannian_classification || '']
+      `INSERT INTO patients (name,age,age_unit,gender,phone,email,blood_group,address,chief_complaint,history,notes,vitals,proforma_data,hahnemannian_classification)
+       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14) RETURNING *`,
+      [name,age,validAgeUnit,gender,phone,email,blood_group,address,chief_complaint,history,notes,JSON.stringify(vitals||{}),JSON.stringify(proforma_data||{}),hahnemannian_classification || '']
     );
     res.status(201).json(rows[0]);
   } catch (e) { res.status(500).json({ error: e.message }); }
@@ -106,7 +107,8 @@ router.post('/', requireReceptionistOrDoctorAuth, async (req, res) => {
 // PUT /api/patients/:id  — update
 router.put('/:id', requireReceptionistOrDoctorAuth, async (req, res) => {
   try {
-    let { name,age,gender,phone,email,blood_group,address,chief_complaint,history,notes,vitals,proforma_data,hahnemannian_classification } = req.body;
+    let { name,age,age_unit,gender,phone,email,blood_group,address,chief_complaint,history,notes,vitals,proforma_data,hahnemannian_classification } = req.body;
+    const validAgeUnit = ['days', 'months', 'years'].includes((age_unit || '').toLowerCase()) ? age_unit.toLowerCase() : 'years';
     
     // Prevent receptionists from overwriting medical fields
     if (req.session && req.session.isReceptionist) {
@@ -119,10 +121,10 @@ router.put('/:id', requireReceptionistOrDoctorAuth, async (req, res) => {
       }
     }
     const { rows } = await db.query(
-      `UPDATE patients SET name=$1,age=$2,gender=$3,phone=$4,email=$5,blood_group=$6,
-       address=$7,chief_complaint=$8,history=$9,notes=$10,vitals=$11,proforma_data=$12,hahnemannian_classification=$13,last_visit=NOW()
-       WHERE id=$14 RETURNING *`,
-      [name,age,gender,phone,email,blood_group,address,chief_complaint,history,notes,JSON.stringify(vitals||{}),JSON.stringify(proforma_data||{}),hahnemannian_classification || '',req.params.id]
+      `UPDATE patients SET name=$1,age=$2,age_unit=$3,gender=$4,phone=$5,email=$6,blood_group=$7,
+       address=$8,chief_complaint=$9,history=$10,notes=$11,vitals=$12,proforma_data=$13,hahnemannian_classification=$14,last_visit=NOW()
+       WHERE id=$15 RETURNING *`,
+      [name,age,validAgeUnit,gender,phone,email,blood_group,address,chief_complaint,history,notes,JSON.stringify(vitals||{}),JSON.stringify(proforma_data||{}),hahnemannian_classification || '',req.params.id]
     );
     if (!rows.length) return res.status(404).json({ error: 'Patient not found' });
     res.json(rows[0]);

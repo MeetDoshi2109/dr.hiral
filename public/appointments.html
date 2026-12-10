@@ -712,7 +712,15 @@ async function lookupPatientRecord() {
     document.getElementById('af_patient_id').value = patient.id;
     document.getElementById('summary_name').textContent = patient.name;
     document.getElementById('summary_id').textContent = patient.id;
-    document.getElementById('summary_age_gender').textContent = `${patient.age || '—'} / ${patient.gender || '—'}`;
+    const fmtAge = (age, unit) => {
+      if (age === null || age === undefined || age === '') return '—';
+      const n = Number(age);
+      const u = String(unit || 'years').toLowerCase();
+      if (u === 'days') return `${age} ${n === 1 ? 'day' : 'days'}`;
+      if (u === 'months') return `${age} ${n === 1 ? 'month' : 'months'}`;
+      return `${age} ${n === 1 ? 'yr' : 'yrs'}`;
+    };
+    document.getElementById('summary_age_gender').textContent = `${fmtAge(patient.age, patient.age_unit)} / ${patient.gender || '—'}`;
     document.getElementById('summary_contact').textContent = patient.phone || patient.email || '—';
     document.getElementById('summary_history').textContent = patient.chief_complaint || patient.history || 'None recorded';
 
