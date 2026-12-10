@@ -27,14 +27,18 @@ CREATE TABLE IF NOT EXISTS patients (
 
 -- ── Patient Timeline ──────────────────────────────────
 CREATE TABLE IF NOT EXISTS timeline (
-  id          SERIAL PRIMARY KEY,
-  patient_id  TEXT REFERENCES patients(id) ON DELETE CASCADE,
-  visit_date  DATE DEFAULT CURRENT_DATE,
-  note        TEXT,
-  remedy      TEXT,
-  potency     TEXT,
-  dosage      TEXT,
-  created_at  TIMESTAMPTZ DEFAULT NOW()
+  id            SERIAL PRIMARY KEY,
+  patient_id    TEXT REFERENCES patients(id) ON DELETE CASCADE,
+  visit_date    DATE DEFAULT CURRENT_DATE,
+  visit_type    TEXT DEFAULT 'follow_up',
+  progress      TEXT,
+  observations  TEXT,
+  note          TEXT,
+  remedy        TEXT,
+  potency       TEXT,
+  dosage        TEXT,
+  next_followup DATE,
+  created_at    TIMESTAMPTZ DEFAULT NOW()
 );
 
 -- ── Appointments ─────────────────────────────────────

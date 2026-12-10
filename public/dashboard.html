@@ -226,6 +226,368 @@
     #caseRecordModal .proforma-tab-btn {
       transition: all var(--transition-base);
     }
+
+    /* ── Clinical Treatment Timeline & Split-Pane Follow-up Window (UI UX Pro Max) ── */
+    .clinical-timeline {
+      position: relative;
+      padding-left: 1.75rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+    .clinical-timeline::before {
+      content: '';
+      position: absolute;
+      left: 7px;
+      top: 10px;
+      bottom: 10px;
+      width: 2px;
+      background: linear-gradient(180deg, var(--primary), var(--border) 85%, transparent);
+    }
+    .tl-node {
+      position: relative;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 1rem 1.15rem;
+      transition: border-color 180ms ease, box-shadow 180ms ease;
+    }
+    .tl-node:hover {
+      border-color: rgba(15, 118, 110, 0.35);
+      box-shadow: var(--shadow-sm);
+    }
+    .tl-node.is-first-consult {
+      border-left: 3px solid var(--primary);
+      background: var(--bg-surface-alt);
+    }
+    .tl-node.is-editing {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.16);
+    }
+    .tl-node::before {
+      content: '';
+      position: absolute;
+      left: -1.75rem;
+      top: 1.15rem;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: var(--bg-surface);
+      border: 3px solid var(--primary);
+      box-shadow: 0 0 0 3px var(--bg-surface);
+    }
+    .tl-node.is-followup::before { border-color: var(--info-color); }
+    .tl-node.is-acute::before { border-color: var(--alert-warning); }
+
+    .tl-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+      margin-bottom: 0.65rem;
+    }
+    .tl-badges {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      flex-wrap: wrap;
+    }
+    .tl-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.35rem;
+      flex-wrap: wrap;
+    }
+    .tl-icon-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.25rem;
+      padding: 0.3rem 0.55rem;
+      font-size: 0.75rem;
+      font-weight: 600;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--bg-surface);
+      color: var(--text-secondary);
+      cursor: pointer;
+      transition: background-color 150ms ease, color 150ms ease, border-color 150ms ease;
+    }
+    .tl-icon-btn:hover {
+      background: var(--bg-muted);
+      color: var(--primary);
+      border-color: var(--primary);
+    }
+    .tl-icon-btn.danger:hover {
+      background: var(--alert-danger-bg);
+      color: var(--alert-danger);
+      border-color: var(--alert-danger-border);
+    }
+    .tl-icon-btn:focus-visible,
+    .fu-progress-pill:focus-visible,
+    .fu-potency-chip:focus-visible,
+    .fu-mobile-tab:focus-visible {
+      outline: 3px solid var(--border-focus);
+      outline-offset: 2px;
+    }
+    .tl-remedy-bar {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+      margin-bottom: 0.6rem;
+    }
+    .tl-block {
+      font-size: 0.88rem;
+      line-height: 1.55;
+      color: var(--text);
+      margin-top: 0.45rem;
+      padding: 0.55rem 0.75rem;
+      background: var(--bg-muted);
+      border-radius: var(--radius-sm);
+      border-left: 2px solid var(--border);
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    .tl-block-label {
+      display: block;
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      margin-bottom: 0.2rem;
+    }
+    .proforma-snapshot-card {
+      background: var(--bg-surface-alt);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--primary);
+      border-radius: var(--radius-md);
+      padding: 1rem 1.15rem;
+      margin-bottom: 1rem;
+    }
+    .proforma-snapshot-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 0.65rem;
+      margin-top: 0.65rem;
+    }
+    .proforma-snapshot-item {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 0.5rem 0.65rem;
+    }
+    .proforma-snapshot-item .lbl {
+      font-size: 0.68rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+    }
+    .proforma-snapshot-item .val {
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--text);
+      margin-top: 0.1rem;
+      word-break: break-word;
+    }
+
+    /* Split-Pane Follow-up Window Modal */
+    #followUpModal .fu-modal-shell {
+      max-width: 1180px;
+      width: 96vw;
+      height: 88vh;
+      max-height: 88vh;
+      display: flex;
+      flex-direction: column;
+      padding: 0;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-xl);
+      box-shadow: var(--shadow-lg);
+      overflow: hidden;
+      color: var(--text);
+    }
+    .fu-header {
+      padding: 1.15rem 1.75rem;
+      background: var(--bg-surface-alt);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      flex-shrink: 0;
+    }
+    .fu-patient-meta {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+      margin-top: 0.3rem;
+      font-size: 0.84rem;
+      color: var(--text-secondary);
+    }
+    .fu-mobile-tabs {
+      display: none;
+      padding: 0.6rem 1rem;
+      background: var(--bg-muted);
+      border-bottom: 1px solid var(--border);
+      gap: 0.5rem;
+      flex-shrink: 0;
+    }
+    .fu-mobile-tab {
+      flex: 1;
+      padding: 0.55rem 0.75rem;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--bg-surface);
+      color: var(--text-secondary);
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.35rem;
+      transition: background-color 150ms ease, color 150ms ease, border-color 150ms ease;
+    }
+    .fu-mobile-tab.active {
+      background: var(--primary);
+      color: var(--text-inverse);
+      border-color: var(--primary);
+    }
+    .fu-split-body {
+      flex: 1;
+      min-height: 0;
+      display: grid;
+      grid-template-columns: minmax(330px, 0.94fr) minmax(380px, 1.06fr);
+      overflow: hidden;
+    }
+    .fu-pane-left {
+      border-right: 1px solid var(--border);
+      background: var(--bg-muted);
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+    }
+    .fu-pane-right {
+      background: var(--bg-surface);
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+    }
+    .fu-pane-subbar {
+      padding: 0.85rem 1.35rem;
+      border-bottom: 1px solid var(--border);
+      background: var(--bg-surface);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      flex-shrink: 0;
+    }
+    .fu-pane-scroll {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      padding: 1.25rem 1.35rem;
+    }
+    .fu-form-footer {
+      padding: 1rem 1.5rem;
+      border-top: 1px solid var(--border);
+      background: var(--bg-surface-alt);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+      flex-shrink: 0;
+    }
+    .fu-progress-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+    }
+    .fu-progress-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.45rem 0.8rem;
+      border-radius: var(--radius-full);
+      border: 1.5px solid var(--border);
+      background: var(--bg-surface);
+      color: var(--text-secondary);
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease;
+    }
+    .fu-progress-pill:hover {
+      border-color: var(--primary);
+      color: var(--text);
+    }
+    .fu-progress-pill.active[data-val="Much Improved"],
+    .fu-progress-pill.active[data-val="Improved"] {
+      background: var(--alert-success-bg);
+      color: var(--alert-success);
+      border-color: var(--alert-success);
+    }
+    .fu-progress-pill.active[data-val="Status Quo"] {
+      background: var(--info-bg-hover);
+      color: var(--info-color);
+      border-color: var(--info-color);
+    }
+    .fu-progress-pill.active[data-val="Mild Aggravation"],
+    .fu-progress-pill.active[data-val="New Symptoms"] {
+      background: var(--alert-warning-bg);
+      color: var(--alert-warning);
+      border-color: var(--alert-warning);
+    }
+    .fu-potency-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.35rem;
+      margin-top: 0.4rem;
+    }
+    .fu-potency-chip {
+      padding: 0.22rem 0.55rem;
+      font-size: 0.72rem;
+      font-weight: 600;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--bg-muted);
+      color: var(--text-secondary);
+      cursor: pointer;
+      transition: background-color 150ms ease, color 150ms ease, border-color 150ms ease;
+    }
+    .fu-potency-chip:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+    @media (max-width: 900px) {
+      #followUpModal .fu-modal-shell {
+        height: 94vh;
+        max-height: 94vh;
+        width: 98vw;
+      }
+      .fu-mobile-tabs {
+        display: flex;
+      }
+      .fu-split-body {
+        grid-template-columns: 1fr;
+      }
+      .fu-pane-left {
+        border-right: none;
+      }
+      .fu-split-body[data-mobile-view="form"] .fu-pane-left {
+        display: none;
+      }
+      .fu-split-body[data-mobile-view="timeline"] .fu-pane-right {
+        display: none;
+      }
+    }
   </style>
 </head>
 <body>
@@ -729,9 +1091,14 @@
     <div class="modal-header" style="position:sticky;top:0;background:var(--bg-surface);backdrop-filter:blur(16px);z-index:20;padding:1.5rem 2.5rem;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;">
       <div>
         <h3 class="modal-title" style="font-family:var(--font-heading);font-size:1.5rem;background:linear-gradient(135deg, var(--primary), var(--secondary));-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:0.25rem;">Case Record Proforma</h3>
-        <p style="font-size:0.85rem;color:var(--text-muted);font-family:var(--font-body);">Comprehensive Clinical Assessment & Treatment Logging</p>
+        <p style="font-size:0.85rem;color:var(--text-muted);font-family:var(--font-body);" id="cr_patient_subtitle">1st Consultation Case Taking &amp; Follow-up Timeline</p>
       </div>
-      <button class="btn-ghost" onclick="closeModal('caseRecordModal')" style="background:var(--bg-muted);color:var(--text);border-radius:50%;padding:0.5rem;display:flex;align-items:center;justify-content:center;width:38px;height:38px;"><span class="material-symbols-outlined">close</span></button>
+      <div style="display:flex;align-items:center;gap:0.65rem;">
+        <button type="button" class="btn btn-sm btn-primary" onclick="openFollowUpFromProforma()" style="display:inline-flex;align-items:center;gap:0.35rem;cursor:pointer;">
+          <span class="material-symbols-outlined" style="font-size:17px" aria-hidden="true">add_circle</span> Add Follow-up Visit
+        </button>
+        <button type="button" class="btn-ghost" aria-label="Close case record modal" onclick="closeModal('caseRecordModal')" style="background:var(--bg-muted);color:var(--text);border-radius:50%;padding:0.5rem;display:flex;align-items:center;justify-content:center;width:38px;height:38px;cursor:pointer;"><span class="material-symbols-outlined" aria-hidden="true">close</span></button>
+      </div>
     </div>
     
     <div style="padding:2rem 2.5rem;">
@@ -741,13 +1108,17 @@
         <!-- Premium Tabs -->
         <div class="proforma-tabs" style="display:flex;gap:0.5rem;margin-bottom:2rem;border-bottom:1px solid var(--border);padding-bottom:0.25rem;flex-wrap:wrap;">
           <button type="button" id="proforma_tab_complaints" class="proforma-tab-btn active" onclick="switchProformaTab('complaints')" style="background:none;border:none;color:var(--text-muted);font-weight:600;font-size:0.95rem;padding:0.75rem 1.25rem;cursor:pointer;border-bottom:3px solid transparent;transition:all 0.2s;border-top-left-radius:0.5rem;border-top-right-radius:0.5rem;display:flex;align-items:center;gap:0.5rem;">
-            <span class="material-symbols-outlined" style="font-size:20px;">personal_injury</span> Complaints & History
+            <span class="material-symbols-outlined" style="font-size:20px;" aria-hidden="true">personal_injury</span> Complaints &amp; History
           </button>
           <button type="button" id="proforma_tab_generals" class="proforma-tab-btn" onclick="switchProformaTab('generals')" style="background:none;border:none;color:var(--text-muted);font-weight:600;font-size:0.95rem;padding:0.75rem 1.25rem;cursor:pointer;border-bottom:3px solid transparent;transition:all 0.2s;border-top-left-radius:0.5rem;border-top-right-radius:0.5rem;display:flex;align-items:center;gap:0.5rem;">
-            <span class="material-symbols-outlined" style="font-size:20px;">directions_run</span> Generals & Milestones
+            <span class="material-symbols-outlined" style="font-size:20px;" aria-hidden="true">directions_run</span> Generals &amp; Milestones
           </button>
           <button type="button" id="proforma_tab_exam" class="proforma-tab-btn" onclick="switchProformaTab('exam')" style="background:none;border:none;color:var(--text-muted);font-weight:600;font-size:0.95rem;padding:0.75rem 1.25rem;cursor:pointer;border-bottom:3px solid transparent;transition:all 0.2s;border-top-left-radius:0.5rem;border-top-right-radius:0.5rem;display:flex;align-items:center;gap:0.5rem;">
-            <span class="material-symbols-outlined" style="font-size:20px;">stethoscope</span> Examination & Diag
+            <span class="material-symbols-outlined" style="font-size:20px;" aria-hidden="true">stethoscope</span> Examination &amp; Diag
+          </button>
+          <button type="button" id="proforma_tab_followups" class="proforma-tab-btn" onclick="switchProformaTab('followups')" style="background:none;border:none;color:var(--text-muted);font-weight:600;font-size:0.95rem;padding:0.75rem 1.25rem;cursor:pointer;border-bottom:3px solid transparent;transition:all 0.2s;border-top-left-radius:0.5rem;border-top-right-radius:0.5rem;display:flex;align-items:center;gap:0.5rem;">
+            <span class="material-symbols-outlined" style="font-size:20px;" aria-hidden="true">timeline</span> Follow-ups &amp; Timeline
+            <span class="badge badge-primary" id="cr_followup_count_badge" style="font-size:0.7rem;padding:0.15rem 0.5rem;">0</span>
           </button>
         </div>
 
@@ -1012,10 +1383,29 @@
             </div>
           </div>
         </div>
+
+        <!-- Section 4: Follow-ups & Treatment Timeline -->
+        <div id="proforma_sec_followups" class="proforma-section" style="display:none;">
+          <div class="card" style="margin-bottom:1.5rem; background:var(--bg-surface); border:1px solid var(--border); border-radius:var(--radius-lg); padding:1.5rem; box-shadow:var(--shadow-sm); cursor:default;">
+            <div style="display:flex; align-items:center; justify-content:space-between; gap:1rem; flex-wrap:wrap; margin-bottom:1.25rem; border-bottom:1px solid var(--border); padding-bottom:0.85rem;">
+              <div style="display:flex; align-items:center; gap:0.75rem;">
+                <span class="material-symbols-outlined" style="color:var(--primary); font-size:24px;" aria-hidden="true">timeline</span>
+                <div>
+                  <h3 style="font-size:1.15rem; font-weight:700; color:var(--text); margin-bottom:0.15rem;">Follow-up Visits &amp; Treatment Timeline</h3>
+                  <p style="font-size:0.82rem; color:var(--text-muted);">Log follow-up consultations while reviewing the patient's past timeline side-by-side</p>
+                </div>
+              </div>
+              <button type="button" class="btn btn-primary btn-sm" onclick="openFollowUpFromProforma()" style="display:inline-flex;align-items:center;gap:0.4rem;cursor:pointer;">
+                <span class="material-symbols-outlined" style="font-size:18px" aria-hidden="true">add_circle</span> Log New Follow-up Visit
+              </button>
+            </div>
+            <div id="cr_timeline_list"></div>
+          </div>
+        </div>
         
-        <div style="position:sticky;bottom:0;background:var(--bg-surface);backdrop-filter:blur(16px);padding:1rem 0;margin:0 -2.5rem;padding-left:2.5rem;padding-right:2.5rem;border-top:1px solid var(--border);display:flex;justify-content:flex-end;gap:1rem;z-index:20;">
+        <div id="cr_form_footer" style="position:sticky;bottom:0;background:var(--bg-surface);backdrop-filter:blur(16px);padding:1rem 0;margin:0 -2.5rem;padding-left:2.5rem;padding-right:2.5rem;border-top:1px solid var(--border);display:flex;justify-content:flex-end;gap:1rem;z-index:20;">
           <button type="button" class="btn-ghost" onclick="closeModal('caseRecordModal')" style="padding:0.75rem 1.5rem;border-radius:0.75rem;">Cancel</button>
-          <button type="submit" class="btn btn-primary" style="padding:0.75rem 2rem;border-radius:0.75rem;background:linear-gradient(135deg, var(--primary), var(--secondary));border:none;box-shadow:0 10px 25px -5px rgba(13, 148, 136, 0.4);font-weight:600;">Save Comprehensive Case Record</button>
+          <button type="submit" id="cr_save_btn" class="btn btn-primary" style="padding:0.75rem 2rem;border-radius:0.75rem;background:linear-gradient(135deg, var(--primary), var(--secondary));border:none;box-shadow:0 10px 25px -5px rgba(13, 148, 136, 0.4);font-weight:600;">Save 1st Consultation Proforma</button>
         </div>
       </form>
     </div>
@@ -1038,12 +1428,175 @@
 
 <!-- VIEW PATIENT MODAL -->
 <div class="modal-overlay" id="viewPatientModal">
-  <div class="modal" style="max-width:700px;max-height:90vh;overflow-y:auto">
-    <div class="modal-header" style="position:sticky;top:0;background:var(--bg-surface);z-index:10;padding-bottom:1rem;border-bottom:1px solid var(--border);margin-bottom:1.5rem">
+  <div class="modal" style="max-width:840px;width:95vw;max-height:90vh;overflow-y:auto">
+    <div class="modal-header" style="position:sticky;top:0;background:var(--bg-surface);z-index:10;padding-bottom:1rem;border-bottom:1px solid var(--border);margin-bottom:1.5rem;gap:0.75rem;flex-wrap:wrap">
       <h3 class="modal-title" id="vpName"></h3>
-      <button class="btn-ghost" onclick="closeModal('viewPatientModal')"><span class="material-symbols-outlined">close</span></button>
+      <div style="display:flex;align-items:center;gap:0.5rem;flex-wrap:wrap;">
+        <button type="button" class="btn btn-sm btn-outline" id="vpProformaBtn" style="display:inline-flex;align-items:center;gap:0.35rem;cursor:pointer;">
+          <span class="material-symbols-outlined" style="font-size:16px" aria-hidden="true">assignment</span> Proforma
+        </button>
+        <button type="button" class="btn btn-sm btn-primary" id="vpAddFollowUpBtn" style="display:inline-flex;align-items:center;gap:0.35rem;cursor:pointer;">
+          <span class="material-symbols-outlined" style="font-size:16px" aria-hidden="true">add_circle</span> Add Follow-up
+        </button>
+        <button type="button" class="btn-ghost" aria-label="Close patient record" onclick="closeModal('viewPatientModal')" style="cursor:pointer;"><span class="material-symbols-outlined" aria-hidden="true">close</span></button>
+      </div>
     </div>
     <div id="vpContent"></div>
+  </div>
+</div>
+
+<!-- FOLLOW-UP & PAST TIMELINE SPLIT-PANE MODAL -->
+<div class="modal-overlay" id="followUpModal" role="dialog" aria-modal="true" aria-labelledby="fu_modal_title">
+  <div class="fu-modal-shell">
+    <div class="fu-header">
+      <div>
+        <h3 class="modal-title" id="fu_modal_title" style="display:flex;align-items:center;gap:0.5rem;font-family:var(--font-heading);">
+          <span class="material-symbols-outlined" style="color:var(--primary)" aria-hidden="true">clinical_notes</span>
+          <span id="fu_header_label">Add Follow-up Visit</span>
+        </h3>
+        <div class="fu-patient-meta" id="fu_patient_meta">Loading patient context...</div>
+      </div>
+      <button type="button" class="btn-ghost" aria-label="Close follow-up window" onclick="closeModal('followUpModal')" style="width:38px;height:38px;display:flex;align-items:center;justify-content:center;background:var(--bg-muted);cursor:pointer;">
+        <span class="material-symbols-outlined" aria-hidden="true">close</span>
+      </button>
+    </div>
+
+    <!-- Mobile Pane Switcher (<900px) -->
+    <div class="fu-mobile-tabs" role="tablist" aria-label="Follow-up window views">
+      <button type="button" class="fu-mobile-tab active" id="fu_mob_tab_form" onclick="switchFollowUpMobilePane('form')">
+        <span class="material-symbols-outlined" style="font-size:17px" aria-hidden="true">edit_note</span> New Visit Info
+      </button>
+      <button type="button" class="fu-mobile-tab" id="fu_mob_tab_timeline" onclick="switchFollowUpMobilePane('timeline')">
+        <span class="material-symbols-outlined" style="font-size:17px" aria-hidden="true">history</span> Past Timeline (<span id="fu_mob_tl_count">0</span>)
+      </button>
+    </div>
+
+    <div class="fu-split-body" id="fu_split_body" data-mobile-view="form">
+      <!-- LEFT PANE: PAST TIMELINE REFERENCE WINDOW -->
+      <section class="fu-pane-left" aria-label="Past treatment timeline">
+        <div class="fu-pane-subbar">
+          <div style="display:flex;align-items:center;gap:0.5rem;">
+            <span class="material-symbols-outlined" style="color:var(--primary);font-size:20px" aria-hidden="true">timeline</span>
+            <strong style="font-size:0.95rem;">Past Treatment Timeline</strong>
+            <span class="badge badge-primary" id="fu_past_count" style="font-size:0.7rem;">0 Visits</span>
+          </div>
+          <button type="button" class="tl-icon-btn" id="fu_sort_btn" onclick="toggleFollowUpSort()" title="Toggle chronological order">
+            <span class="material-symbols-outlined" style="font-size:15px" aria-hidden="true">swap_vert</span>
+            <span id="fu_sort_label">Newest First</span>
+          </button>
+        </div>
+        <div class="fu-pane-scroll" id="fu_past_timeline_pane">
+          <!-- Populated dynamically with 1st consultation proforma snapshot + past visits -->
+        </div>
+      </section>
+
+      <!-- RIGHT PANE: NEW / EDIT VISIT FORM -->
+      <section class="fu-pane-right" aria-label="Follow-up visit entry form">
+        <div class="fu-pane-subbar">
+          <div style="display:flex;align-items:center;gap:0.5rem;">
+            <span class="material-symbols-outlined" style="color:var(--secondary);font-size:20px" aria-hidden="true">edit_calendar</span>
+            <strong style="font-size:0.95rem;" id="fu_form_pane_title">Log New Visit Details</strong>
+          </div>
+          <span class="badge badge-secondary" id="fu_visit_num_badge" style="font-size:0.72rem;">Visit #1</span>
+        </div>
+
+        <form id="followUpForm" onsubmit="saveFollowUpVisit(event)" style="display:flex;flex-direction:column;flex:1;min-height:0;">
+          <input type="hidden" id="fu_pid">
+          <input type="hidden" id="fu_tid">
+
+          <div class="fu-pane-scroll" style="display:flex;flex-direction:column;gap:1.1rem;">
+            <div class="grid-3-col" style="gap:0.85rem;">
+              <div class="form-group" style="margin-bottom:0;">
+                <label class="form-label" for="fu_visit_date">Visit Date *</label>
+                <input type="date" class="form-input" id="fu_visit_date" required style="color-scheme: light dark;">
+              </div>
+              <div class="form-group" style="margin-bottom:0;">
+                <label class="form-label" for="fu_visit_type">Visit Type</label>
+                <select class="form-input" id="fu_visit_type">
+                  <option value="follow_up">Follow-up Consultation</option>
+                  <option value="acute">Acute / SOS Visit</option>
+                  <option value="review">Report / Case Review</option>
+                  <option value="first_consultation">1st Consultation</option>
+                </select>
+              </div>
+              <div class="form-group" style="margin-bottom:0;">
+                <label class="form-label" for="fu_next_followup">Next Follow-up Date</label>
+                <input type="date" class="form-input" id="fu_next_followup" style="color-scheme: light dark;">
+              </div>
+            </div>
+
+            <div class="form-group" style="margin-bottom:0;">
+              <span class="form-label" id="fu_progress_lbl">Patient Progress / Response</span>
+              <input type="hidden" id="fu_progress" value="">
+              <div class="fu-progress-group" role="radiogroup" aria-labelledby="fu_progress_lbl">
+                <button type="button" class="fu-progress-pill" data-val="Much Improved" onclick="selectFollowUpProgress(this)" role="radio" aria-checked="false">
+                  <span class="material-symbols-outlined" style="font-size:15px" aria-hidden="true">trending_up</span> Much Improved
+                </button>
+                <button type="button" class="fu-progress-pill" data-val="Improved" onclick="selectFollowUpProgress(this)" role="radio" aria-checked="false">
+                  <span class="material-symbols-outlined" style="font-size:15px" aria-hidden="true">thumb_up</span> Improved
+                </button>
+                <button type="button" class="fu-progress-pill" data-val="Status Quo" onclick="selectFollowUpProgress(this)" role="radio" aria-checked="false">
+                  <span class="material-symbols-outlined" style="font-size:15px" aria-hidden="true">drag_handle</span> Status Quo
+                </button>
+                <button type="button" class="fu-progress-pill" data-val="Mild Aggravation" onclick="selectFollowUpProgress(this)" role="radio" aria-checked="false">
+                  <span class="material-symbols-outlined" style="font-size:15px" aria-hidden="true">warning</span> Aggravation
+                </button>
+                <button type="button" class="fu-progress-pill" data-val="New Symptoms" onclick="selectFollowUpProgress(this)" role="radio" aria-checked="false">
+                  <span class="material-symbols-outlined" style="font-size:15px" aria-hidden="true">new_releases</span> New Symptoms
+                </button>
+              </div>
+            </div>
+
+            <div class="form-group" style="margin-bottom:0;">
+              <label class="form-label" for="fu_observations">Symptom Changes &amp; Clinical Observations</label>
+              <textarea class="form-input" id="fu_observations" rows="3" placeholder="Changes in chief complaint, modalities, generals (sleep, appetite, energy), vitals, or examination findings since last visit..."></textarea>
+            </div>
+
+            <div class="grid-3-col" style="gap:0.85rem;">
+              <div class="form-group" style="margin-bottom:0;">
+                <label class="form-label" for="fu_remedy">Remedy Prescribed</label>
+                <input class="form-input" id="fu_remedy" list="fu_remedy_list" placeholder="e.g. Belladonna, SL">
+                <datalist id="fu_remedy_list"></datalist>
+              </div>
+              <div class="form-group" style="margin-bottom:0;">
+                <label class="form-label" for="fu_potency">Potency</label>
+                <input class="form-input" id="fu_potency" placeholder="e.g. 30C, 200C, 1M">
+                <div class="fu-potency-chips" aria-label="Quick potency choices">
+                  <button type="button" class="fu-potency-chip" onclick="setFollowUpPotency('30C')">30C</button>
+                  <button type="button" class="fu-potency-chip" onclick="setFollowUpPotency('200C')">200C</button>
+                  <button type="button" class="fu-potency-chip" onclick="setFollowUpPotency('1M')">1M</button>
+                  <button type="button" class="fu-potency-chip" onclick="setFollowUpPotency('6C')">6C</button>
+                  <button type="button" class="fu-potency-chip" onclick="setFollowUpPotency('10M')">10M</button>
+                  <button type="button" class="fu-potency-chip" onclick="setFollowUpPotency('Q')">Q</button>
+                </div>
+              </div>
+              <div class="form-group" style="margin-bottom:0;">
+                <label class="form-label" for="fu_dosage">Dosage / Repetition</label>
+                <input class="form-input" id="fu_dosage" placeholder="e.g. 4 pills TDS × 15d">
+              </div>
+            </div>
+
+            <div class="form-group" style="margin-bottom:0;">
+              <label class="form-label" for="fu_note">Visit Notes, Investigations &amp; Plan *</label>
+              <textarea class="form-input" id="fu_note" rows="3" placeholder="Clinical assessment, remedy rationale, investigations advised, or diet/regimen instructions..."></textarea>
+            </div>
+          </div>
+
+          <div class="fu-form-footer">
+            <button type="button" class="tl-icon-btn" id="fu_reset_btn" onclick="resetFollowUpFormToNew()" style="display:none;">
+              <span class="material-symbols-outlined" style="font-size:15px" aria-hidden="true">add</span> Switch to New Visit
+            </button>
+            <div style="display:flex;align-items:center;gap:0.75rem;margin-left:auto;">
+              <button type="button" class="btn-ghost" onclick="closeModal('followUpModal')" style="padding:0.65rem 1.25rem;border-radius:var(--radius-md);cursor:pointer;">Cancel</button>
+              <button type="submit" id="fu_submit_btn" class="btn btn-primary" style="padding:0.7rem 1.5rem;border-radius:var(--radius-md);display:inline-flex;align-items:center;gap:0.4rem;">
+                <span class="material-symbols-outlined" style="font-size:18px" aria-hidden="true">save</span>
+                <span id="fu_submit_label">Save Follow-up Visit</span>
+              </button>
+            </div>
+          </div>
+        </form>
+      </section>
+    </div>
   </div>
 </div>
 
@@ -1259,6 +1812,7 @@
 </div>
 
 <div id="toast-container" class="toast-container"></div>
+<script src="/js/remedies.js"></script>
 <script src="/js/api.js"></script>
 <script>
 (function() {
@@ -1600,174 +2154,676 @@ async function editPatient(id){
   }catch(e){toast(e.message,'error')}
 }
 
+const PROFORMA_KEYS = [
+  'cr_opd', 'cr_physician', 'cr_cc_location', 'cr_cc_sensation', 'cr_cc_modalities',
+  'cr_cc_concomitant', 'cr_assoc_complaints', 'cr_pg_appetite', 'cr_pg_thirst',
+  'cr_pg_likes', 'cr_pg_dislikes', 'cr_pg_stool', 'cr_pg_urine', 'cr_pg_perspiration',
+  'cr_pg_thermals', 'cr_pg_factors', 'cr_pg_sleep', 'cr_pg_dreams', 'cr_mh_family',
+  'cr_mh_past', 'cr_mh_female', 'cr_mh_addictions', 'cr_bd_ante', 'cr_bd_natal',
+  'cr_bd_post', 'cr_bd_immunisation', 'cr_bd_milestones', 'cr_bd_mother',
+  'cr_mental_generals', 'cr_ex_height', 'cr_ex_weight', 'cr_ex_build', 'cr_ex_temp',
+  'cr_ex_pulse', 'cr_ex_bp', 'cr_ex_rr', 'cr_ex_spo2', 'cr_ex_pallor', 'cr_ex_skin',
+  'cr_ex_tongue', 'cr_ex_lymph', 'cr_ex_oedema', 'cr_ex_cyanosis', 'cr_sys_cvs',
+  'cr_sys_cns', 'cr_sys_rs', 'cr_sys_pa', 'cr_ex_local', 'cr_diagnosis',
+  'cr_miasmatic', 'cr_investigation', 'cr_followup', 'cr_prescription'
+];
+
+let currentFollowUpPatient = null;
+let followUpSortAsc = false;
+
+function escapeHtml(str) {
+  if (str === null || str === undefined) return '';
+  return String(str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+function formatClinicalText(str) {
+  if (!str) return '';
+  // Normalize any legacy <br> tags safely before escaping
+  const normalized = String(str).replace(/<br\s*\/?>/gi, '\n').replace(/<\/?strong>/gi, '');
+  return escapeHtml(normalized).replace(/\n/g, '<br>');
+}
+
+function parseProformaData(raw) {
+  if (!raw) return {};
+  if (typeof raw === 'string') {
+    try { return JSON.parse(raw) || {}; } catch (e) { return {}; }
+  }
+  return raw || {};
+}
+
+function toInputDate(val) {
+  if (!val) return '';
+  if (/^\d{4}-\d{2}-\d{2}$/.test(String(val))) return String(val);
+  const d = new Date(val);
+  if (isNaN(d.getTime())) return '';
+  return d.toISOString().split('T')[0];
+}
+
+function getOrderedTimeline(timeline, sortAsc = false) {
+  const list = Array.isArray(timeline) ? timeline.slice() : [];
+  // Sort chronologically ascending first to assign true Visit #1, #2, ...
+  list.sort((a, b) => {
+    const da = new Date(a.visit_date || a.created_at || 0).getTime();
+    const dbTime = new Date(b.visit_date || b.created_at || 0).getTime();
+    if (da !== dbTime) return da - dbTime;
+    const ca = new Date(a.created_at || 0).getTime();
+    const cb = new Date(b.created_at || 0).getTime();
+    if (ca !== cb) return ca - cb;
+    return String(a.id).localeCompare(String(b.id), undefined, { numeric: true });
+  });
+  const numbered = list.map((item, idx) => ({ ...item, _visitNumber: idx + 1 }));
+  return sortAsc ? numbered : numbered.reverse();
+}
+
+function getVisitTypeMeta(entry) {
+  const rawType = (entry.visit_type || '').toLowerCase();
+  const noteLower = (entry.note || '').toLowerCase();
+  if (
+    rawType === 'first_consultation' ||
+    (!rawType && entry._visitNumber === 1 && (noteLower.includes('initial') || noteLower.includes('first') || noteLower.includes('chief complaint')))
+  ) {
+    return { label: '1st Consultation', badgeClass: 'badge-primary', icon: 'assignment', nodeClass: 'is-first-consult' };
+  }
+  if (rawType === 'acute') {
+    return { label: 'Acute / SOS', badgeClass: 'badge-warning', icon: 'bolt', nodeClass: 'is-acute' };
+  }
+  if (rawType === 'review') {
+    return { label: 'Case Review', badgeClass: 'badge-secondary', icon: 'rate_review', nodeClass: 'is-followup' };
+  }
+  return { label: 'Follow-up', badgeClass: 'badge-info', icon: 'event_repeat', nodeClass: 'is-followup' };
+}
+
+function getProgressBadgeHtml(progress) {
+  if (!progress) return '';
+  const map = {
+    'Much Improved': { cls: 'badge-success', icon: 'trending_up' },
+    'Improved': { cls: 'badge-success', icon: 'thumb_up' },
+    'Status Quo': { cls: 'badge-info', icon: 'drag_handle' },
+    'Mild Aggravation': { cls: 'badge-warning', icon: 'warning' },
+    'New Symptoms': { cls: 'badge-warning', icon: 'new_releases' }
+  };
+  const cfg = map[progress] || { cls: 'badge-secondary', icon: 'info' };
+  return `<span class="badge ${cfg.cls}" style="font-size:0.7rem;">
+    <span class="material-symbols-outlined" style="font-size:13px" aria-hidden="true">${cfg.icon}</span>
+    ${escapeHtml(progress)}
+  </span>`;
+}
+
+function buildProformaSnapshotHtml(patient, options = {}) {
+  const pData = parseProformaData(patient.proforma_data);
+  const hasAny = Object.values(pData).some(v => v && String(v).trim() !== '');
+  if (!hasAny && !patient.chief_complaint && !patient.hahnemannian_classification) {
+    return `<div class="proforma-snapshot-card" style="border-left-color:var(--border);">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:0.5rem;flex-wrap:wrap;">
+        <div style="font-size:0.85rem;color:var(--text-secondary);display:flex;align-items:center;gap:0.4rem;">
+          <span class="material-symbols-outlined" style="font-size:18px;color:var(--text-muted)" aria-hidden="true">assignment</span>
+          <span>No 1st Consultation Proforma recorded yet.</span>
+        </div>
+        ${options.showEditProformaBtn ? `<button type="button" class="tl-icon-btn" onclick="openCaseRecord('${patient.id}')"><span class="material-symbols-outlined" style="font-size:14px" aria-hidden="true">edit</span> Fill 1st Consult Proforma</button>` : ''}
+      </div>
+    </div>`;
+  }
+
+  const keySummaryItems = [
+    { lbl: 'OPD #', val: pData.cr_opd },
+    { lbl: 'Diagnosis', val: pData.cr_diagnosis },
+    { lbl: 'Miasmatic', val: pData.cr_miasmatic },
+    { lbl: 'Hahnemannian', val: pData.cr_hahnemannian || patient.hahnemannian_classification },
+    { lbl: '1st Consult Rx', val: pData.cr_prescription },
+    { lbl: 'Chief Complaint', val: patient.chief_complaint }
+  ].filter(i => i.val && String(i.val).trim());
+
+  const ccParts = [
+    pData.cr_cc_location ? `Location: ${pData.cr_cc_location}` : '',
+    pData.cr_cc_sensation ? `Sensation: ${pData.cr_cc_sensation}` : '',
+    pData.cr_cc_modalities ? `Modalities: ${pData.cr_cc_modalities}` : '',
+    pData.cr_cc_concomitant ? `Concomitant: ${pData.cr_cc_concomitant}` : ''
+  ].filter(Boolean);
+
+  const extraSections = [
+    { title: 'Complaint Details', text: [...ccParts, pData.cr_assoc_complaints ? `Associated: ${pData.cr_assoc_complaints}` : ''].filter(Boolean).join(' · ') },
+    { title: 'Medical History', text: [pData.cr_mh_family && `Family: ${pData.cr_mh_family}`, pData.cr_mh_past && `Past: ${pData.cr_mh_past}`, pData.cr_mh_female && `Female: ${pData.cr_mh_female}`, pData.cr_mh_addictions && `Addictions: ${pData.cr_mh_addictions}`].filter(Boolean).join(' | ') },
+    { title: 'Physical Generals', text: [pData.cr_pg_appetite && `Appetite: ${pData.cr_pg_appetite}`, pData.cr_pg_thirst && `Thirst: ${pData.cr_pg_thirst}`, pData.cr_pg_thermals && `Thermals: ${pData.cr_pg_thermals}`, pData.cr_pg_sleep && `Sleep: ${pData.cr_pg_sleep}`, pData.cr_pg_dreams && `Dreams: ${pData.cr_pg_dreams}`, pData.cr_pg_likes && `Likes: ${pData.cr_pg_likes}`, pData.cr_pg_dislikes && `Dislikes: ${pData.cr_pg_dislikes}`].filter(Boolean).join(' · ') },
+    { title: 'Mental Generals', text: pData.cr_mental_generals },
+    { title: 'Examination & Investigations', text: [pData.cr_ex_bp && `BP: ${pData.cr_ex_bp}`, pData.cr_ex_pulse && `Pulse: ${pData.cr_ex_pulse}`, pData.cr_ex_temp && `Temp: ${pData.cr_ex_temp}`, pData.cr_ex_weight && `Wt: ${pData.cr_ex_weight}`, pData.cr_ex_local && `Local: ${pData.cr_ex_local}`, pData.cr_investigation && `Inv: ${pData.cr_investigation}`].filter(Boolean).join(' · ') }
+  ].filter(s => s.text && String(s.text).trim());
+
+  return `<div class="proforma-snapshot-card">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:0.5rem;flex-wrap:wrap;">
+      <div style="display:flex;align-items:center;gap:0.45rem;">
+        <span class="material-symbols-outlined" style="font-size:18px;color:var(--primary)" aria-hidden="true">assignment</span>
+        <strong style="font-size:0.9rem;color:var(--text);">1st Consultation Proforma Baseline</strong>
+      </div>
+      ${options.showEditProformaBtn ? `<button type="button" class="tl-icon-btn" onclick="openCaseRecord('${patient.id}')"><span class="material-symbols-outlined" style="font-size:14px" aria-hidden="true">edit</span> Edit Proforma</button>` : ''}
+    </div>
+    ${keySummaryItems.length ? `<div class="proforma-snapshot-grid">
+      ${keySummaryItems.map(item => `<div class="proforma-snapshot-item">
+        <div class="lbl">${escapeHtml(item.lbl)}</div>
+        <div class="val">${escapeHtml(item.val)}</div>
+      </div>`).join('')}
+    </div>` : ''}
+    ${extraSections.length ? `<details style="margin-top:0.75rem;">
+      <summary style="cursor:pointer;font-size:0.78rem;font-weight:600;color:var(--primary);user-select:none;">View full 1st consultation proforma notes</summary>
+      <div style="margin-top:0.55rem;display:flex;flex-direction:column;gap:0.45rem;">
+        ${extraSections.map(s => `<div style="font-size:0.8rem;color:var(--text-secondary);background:var(--bg-surface);border:1px solid var(--border);border-radius:var(--radius-sm);padding:0.45rem 0.65rem;">
+          <strong style="color:var(--text);">${escapeHtml(s.title)}:</strong> ${escapeHtml(s.text)}
+        </div>`).join('')}
+      </div>
+    </details>` : ''}
+  </div>`;
+}
+
+function renderClinicalTimelineHtml(patient, options = {}) {
+  const {
+    sortAsc = false,
+    showCopyRemedy = false,
+    showEditDelete = true,
+    editingTid = null,
+    fromFollowUpModal = false
+  } = options;
+
+  const ordered = getOrderedTimeline(patient.timeline, sortAsc);
+  if (!ordered.length) {
+    return `<div class="empty-state" style="padding:2rem 1rem;background:var(--bg-surface);border:1px dashed var(--border);border-radius:var(--radius-md);">
+      <span class="material-symbols-outlined" style="font-size:40px;color:var(--primary);opacity:0.7;" aria-hidden="true">timeline</span>
+      <h4 style="margin-bottom:0.3rem;font-size:1rem;">No visits recorded yet</h4>
+      <p class="text-sm text-secondary-c" style="margin-bottom:1rem;">Add the first follow-up or consultation entry to start tracking progress across visits.</p>
+      ${!fromFollowUpModal ? `<button type="button" class="btn btn-sm btn-primary" onclick="openFollowUpModal('${patient.id}')">
+        <span class="material-symbols-outlined" style="font-size:16px" aria-hidden="true">add_circle</span> Add Follow-up Visit
+      </button>` : ''}
+    </div>`;
+  }
+
+  return `<div class="clinical-timeline">
+    ${ordered.map(t => {
+      const meta = getVisitTypeMeta(t);
+      const isEditing = editingTid !== null && String(editingTid) === String(t.id);
+      const remedyParts = [t.remedy, t.potency, t.dosage].filter(Boolean);
+      return `<article class="tl-node ${meta.nodeClass} ${isEditing ? 'is-editing' : ''}">
+        <div class="tl-header">
+          <div class="tl-badges">
+            <span class="badge ${meta.badgeClass}" style="font-size:0.72rem;">
+              <span class="material-symbols-outlined" style="font-size:13px" aria-hidden="true">${meta.icon}</span>
+              Visit #${t._visitNumber} · ${meta.label}
+            </span>
+            ${getProgressBadgeHtml(t.progress)}
+            ${isEditing ? `<span class="badge badge-primary" style="font-size:0.68rem;">Editing</span>` : ''}
+          </div>
+          <div class="tl-actions">
+            <span class="text-xs text-secondary-c" style="font-weight:600;display:inline-flex;align-items:center;gap:0.2rem;">
+              <span class="material-symbols-outlined" style="font-size:13px" aria-hidden="true">calendar_today</span>
+              ${fmtDate(t.visit_date)}
+            </span>
+            ${showCopyRemedy && t.remedy ? `<button type="button" class="tl-icon-btn" onclick="copyTimelineRemedy('${escapeHtml(t.remedy)}','${escapeHtml(t.potency || '')}','${escapeHtml(t.dosage || '')}')" title="Copy this remedy into the new visit form">
+              <span class="material-symbols-outlined" style="font-size:13px" aria-hidden="true">content_copy</span> Use Remedy
+            </button>` : ''}
+            ${showEditDelete ? `<button type="button" class="tl-icon-btn" onclick="openFollowUpModal('${patient.id}', '${t.id}')" aria-label="Edit visit ${t._visitNumber}">
+              <span class="material-symbols-outlined" style="font-size:13px" aria-hidden="true">edit</span> Edit
+            </button>
+            <button type="button" class="tl-icon-btn danger" onclick="deleteTimelineVisit('${patient.id}', '${t.id}')" aria-label="Delete visit ${t._visitNumber}">
+              <span class="material-symbols-outlined" style="font-size:13px" aria-hidden="true">delete</span>
+            </button>` : ''}
+          </div>
+        </div>
+
+        ${remedyParts.length || t.next_followup ? `<div class="tl-remedy-bar">
+          ${remedyParts.length ? `<span class="badge badge-primary" style="font-size:0.75rem;">
+            <span class="material-symbols-outlined" style="font-size:13px" aria-hidden="true">medication</span>
+            ${escapeHtml(t.remedy || 'Remedy')}${t.potency ? ' · ' + escapeHtml(t.potency) : ''}${t.dosage ? ' · ' + escapeHtml(t.dosage) : ''}
+          </span>` : ''}
+          ${t.next_followup ? `<span class="badge badge-warning" style="font-size:0.72rem;">
+            <span class="material-symbols-outlined" style="font-size:13px" aria-hidden="true">event</span>
+            Next Follow-up: ${fmtDate(t.next_followup)}
+          </span>` : ''}
+        </div>` : ''}
+
+        ${t.observations ? `<div class="tl-block" style="border-left-color:var(--info-color);">
+          <span class="tl-block-label">Symptom Changes &amp; Observations</span>
+          ${formatClinicalText(t.observations)}
+        </div>` : ''}
+
+        ${t.note ? `<div class="tl-block" style="border-left-color:var(--primary);">
+          <span class="tl-block-label">Visit Notes &amp; Plan</span>
+          ${formatClinicalText(t.note)}
+        </div>` : ''}
+      </article>`;
+    }).join('')}
+  </div>`;
+}
+
 window.switchProformaTab = function(tabName) {
   document.querySelectorAll('.proforma-section').forEach(sec => sec.style.display = 'none');
   document.getElementById('proforma_sec_' + tabName).style.display = 'block';
   document.querySelectorAll('.proforma-tab-btn').forEach(btn => btn.classList.remove('active'));
   document.getElementById('proforma_tab_' + tabName).classList.add('active');
+  const footer = document.getElementById('cr_form_footer');
+  if (footer) {
+    footer.style.display = tabName === 'followups' ? 'none' : 'flex';
+  }
 };
 
-async function openCaseRecord(id) {
+function renderProformaFollowupsSection(patient) {
+  const listEl = document.getElementById('cr_timeline_list');
+  const badgeEl = document.getElementById('cr_followup_count_badge');
+  const count = (patient && patient.timeline) ? patient.timeline.length : 0;
+  if (badgeEl) badgeEl.textContent = String(count);
+  if (listEl && patient) {
+    listEl.innerHTML = renderClinicalTimelineHtml(patient, { sortAsc: false, showEditDelete: true });
+  }
+}
+
+async function openCaseRecord(id, initialTab = 'complaints') {
   document.getElementById('caseRecordForm').reset();
   document.getElementById('cr_pid').value = id;
   setTreeSelectValue('cr_hahnemannian', '');
-  switchProformaTab('complaints');
-  
+  switchProformaTab(initialTab);
+
   try {
     const p = await API.getPatient(id);
-    const pData = typeof p.proforma_data === 'string' ? JSON.parse(p.proforma_data) : (p.proforma_data || {});
-    
-    const keys = [
-      'cr_opd', 'cr_physician', 'cr_cc_location', 'cr_cc_sensation', 'cr_cc_modalities', 
-      'cr_cc_concomitant', 'cr_assoc_complaints', 'cr_pg_appetite', 'cr_pg_thirst', 
-      'cr_pg_likes', 'cr_pg_dislikes', 'cr_pg_stool', 'cr_pg_urine', 'cr_pg_perspiration', 
-      'cr_pg_thermals', 'cr_pg_factors', 'cr_pg_sleep', 'cr_pg_dreams', 'cr_mh_family', 
-      'cr_mh_past', 'cr_mh_female', 'cr_mh_addictions', 'cr_bd_ante', 'cr_bd_natal', 
-      'cr_bd_post', 'cr_bd_immunisation', 'cr_bd_milestones', 'cr_bd_mother', 
-      'cr_mental_generals', 'cr_ex_height', 'cr_ex_weight', 'cr_ex_build', 'cr_ex_temp', 
-      'cr_ex_pulse', 'cr_ex_bp', 'cr_ex_rr', 'cr_ex_spo2', 'cr_ex_pallor', 'cr_ex_skin', 
-      'cr_ex_tongue', 'cr_ex_lymph', 'cr_ex_oedema', 'cr_ex_cyanosis', 'cr_sys_cvs', 
-      'cr_sys_cns', 'cr_sys_rs', 'cr_sys_pa', 'cr_ex_local', 'cr_diagnosis', 
-      'cr_miasmatic', 'cr_investigation', 'cr_followup', 'cr_prescription'
-    ];
-    
-    keys.forEach(key => {
+    const subtitleEl = document.getElementById('cr_patient_subtitle');
+    if (subtitleEl) {
+      subtitleEl.textContent = `${p.name} (${p.id}) · 1st Consultation Case Taking & Follow-up Timeline`;
+    }
+    const pData = parseProformaData(p.proforma_data);
+
+    PROFORMA_KEYS.forEach(key => {
       const el = document.getElementById(key);
       if (el) {
         el.value = pData[key] || '';
       }
     });
-    
-    setTreeSelectValue('cr_hahnemannian', pData['cr_hahnemannian'] || '');
-  } catch(e) {
+
+    setTreeSelectValue('cr_hahnemannian', pData['cr_hahnemannian'] || p.hahnemannian_classification || '');
+    renderProformaFollowupsSection(p);
+  } catch (e) {
     console.error('Failed to load patient proforma data', e);
   }
-  
+
   openModal('caseRecordModal');
+}
+
+function openFollowUpFromProforma() {
+  const pid = document.getElementById('cr_pid').value;
+  if (!pid) return;
+  openFollowUpModal(pid);
 }
 
 async function saveCaseRecord(e) {
   e.preventDefault();
+  const saveBtn = document.getElementById('cr_save_btn');
+  const origBtnHtml = saveBtn ? saveBtn.innerHTML : '';
   try {
     const pidEl = document.getElementById('cr_pid');
     const id = pidEl ? pidEl.value : '';
-    
+
     const val = (elId) => {
       const el = document.getElementById(elId);
       return el ? el.value.trim() : '';
     };
-    
+
     let details = [];
-    
-    // Chief Complaint
+
     const loc = val('cr_cc_location'), sens = val('cr_cc_sensation'), mods = val('cr_cc_modalities'), conc = val('cr_cc_concomitant'), assoc = val('cr_assoc_complaints');
-    if(loc||sens||mods||conc||assoc) {
-      details.push(`<strong>Chief Complaint:</strong> Location: ${loc}, Sensation: ${sens}, Modalities: ${mods}, Concomitant: ${conc}. Associated: ${assoc}`);
+    if (loc || sens || mods || conc || assoc) {
+      details.push(`Chief Complaint: Location: ${loc || '—'}, Sensation: ${sens || '—'}, Modalities: ${mods || '—'}, Concomitant: ${conc || '—'}${assoc ? `. Associated: ${assoc}` : ''}`);
     }
-    
-    // Physical Generals
+
     const app = val('cr_pg_appetite'), th = val('cr_pg_thirst'), lk = val('cr_pg_likes'), dk = val('cr_pg_dislikes'), st = val('cr_pg_stool'), ur = val('cr_pg_urine'), per = val('cr_pg_perspiration'), therm = val('cr_pg_thermals'), pf = val('cr_pg_factors'), sl = val('cr_pg_sleep'), dr = val('cr_pg_dreams');
-    if(app||th||lk||dk||st||ur||per||therm||pf||sl||dr) {
-      details.push(`<strong>Physical Generals:</strong> Appetite: ${app}, Thirst: ${th}, Likes: ${lk}, Dislikes: ${dk}, Stool: ${st}, Urine: ${ur}, Perspiration: ${per}, Thermals: ${therm}, Sleep/Dreams: ${sl}/${dr}`);
+    if (app || th || lk || dk || st || ur || per || therm || pf || sl || dr) {
+      details.push(`Physical Generals: Appetite: ${app || '—'}, Thirst: ${th || '—'}, Likes: ${lk || '—'}, Dislikes: ${dk || '—'}, Stool: ${st || '—'}, Urine: ${ur || '—'}, Perspiration: ${per || '—'}, Thermals: ${therm || '—'}, Sleep/Dreams: ${sl || '—'}/${dr || '—'}`);
     }
-    
-    // Medical History
+
     const fam = val('cr_mh_family'), past = val('cr_mh_past'), female = val('cr_mh_female'), addictions = val('cr_mh_addictions');
-    if(fam||past||female||addictions) {
-      details.push(`<strong>History:</strong> Family: ${fam || '—'}. Past: ${past || '—'}. Female: ${female || '—'}. Addictions: ${addictions || '—'}`);
+    if (fam || past || female || addictions) {
+      details.push(`History: Family: ${fam || '—'}. Past: ${past || '—'}. Female: ${female || '—'}. Addictions: ${addictions || '—'}`);
     }
-    
-    // Birth
+
     const ante = val('cr_bd_ante'), nat = val('cr_bd_natal'), post = val('cr_bd_post'), imm = val('cr_bd_immunisation'), mile = val('cr_bd_milestones'), moth = val('cr_bd_mother');
-    if(ante||nat||post||imm||mile||moth) details.push(`<strong>Birth details:</strong> Ante: ${ante}, Natal: ${nat}, Post: ${post}. Immunisation: ${imm}, Milestones: ${mile}. Mother hx: ${moth}`);
-    
-    // Mental
+    if (ante || nat || post || imm || mile || moth) {
+      details.push(`Birth details: Ante: ${ante || '—'}, Natal: ${nat || '—'}, Post: ${post || '—'}. Immunisation: ${imm || '—'}, Milestones: ${mile || '—'}. Mother hx: ${moth || '—'}`);
+    }
+
     const men = val('cr_mental_generals');
-    if(men) details.push(`<strong>Mental Generals:</strong> ${men}`);
-    
-    // Gen/Sys Exam
+    if (men) details.push(`Mental Generals: ${men}`);
+
     const exFields = [];
-    if(val('cr_ex_height')) exFields.push(`Height: ${val('cr_ex_height')}`);
-    if(val('cr_ex_weight')) exFields.push(`Weight: ${val('cr_ex_weight')}`);
-    if(val('cr_ex_build')) exFields.push(`Build: ${val('cr_ex_build')}`);
-    if(val('cr_ex_temp')) exFields.push(`Temp: ${val('cr_ex_temp')}`);
-    if(val('cr_ex_pulse')) exFields.push(`Pulse: ${val('cr_ex_pulse')}`);
-    if(val('cr_ex_bp')) exFields.push(`BP: ${val('cr_ex_bp')}`);
-    if(val('cr_ex_rr')) exFields.push(`RR: ${val('cr_ex_rr')}`);
-    if(val('cr_ex_spo2')) exFields.push(`SpO2: ${val('cr_ex_spo2')}%`);
-    if(val('cr_ex_pallor')) exFields.push(`Pallor: ${val('cr_ex_pallor')}`);
-    if(val('cr_ex_skin')) exFields.push(`Skin: ${val('cr_ex_skin')}`);
-    if(val('cr_ex_tongue')) exFields.push(`Tongue: ${val('cr_ex_tongue')}`);
-    if(val('cr_ex_lymph')) exFields.push(`Lymphadenopathy: ${val('cr_ex_lymph')}`);
-    if(val('cr_ex_oedema')) exFields.push(`Oedema: ${val('cr_ex_oedema')}`);
-    if(val('cr_ex_cyanosis')) exFields.push(`Cyanosis: ${val('cr_ex_cyanosis')}`);
-    
+    if (val('cr_ex_height')) exFields.push(`Height: ${val('cr_ex_height')}`);
+    if (val('cr_ex_weight')) exFields.push(`Weight: ${val('cr_ex_weight')}`);
+    if (val('cr_ex_build')) exFields.push(`Build: ${val('cr_ex_build')}`);
+    if (val('cr_ex_temp')) exFields.push(`Temp: ${val('cr_ex_temp')}`);
+    if (val('cr_ex_pulse')) exFields.push(`Pulse: ${val('cr_ex_pulse')}`);
+    if (val('cr_ex_bp')) exFields.push(`BP: ${val('cr_ex_bp')}`);
+    if (val('cr_ex_rr')) exFields.push(`RR: ${val('cr_ex_rr')}`);
+    if (val('cr_ex_spo2')) exFields.push(`SpO2: ${val('cr_ex_spo2')}%`);
+    if (val('cr_ex_pallor')) exFields.push(`Pallor: ${val('cr_ex_pallor')}`);
+    if (val('cr_ex_skin')) exFields.push(`Skin: ${val('cr_ex_skin')}`);
+    if (val('cr_ex_tongue')) exFields.push(`Tongue: ${val('cr_ex_tongue')}`);
+    if (val('cr_ex_lymph')) exFields.push(`Lymphadenopathy: ${val('cr_ex_lymph')}`);
+    if (val('cr_ex_oedema')) exFields.push(`Oedema: ${val('cr_ex_oedema')}`);
+    if (val('cr_ex_cyanosis')) exFields.push(`Cyanosis: ${val('cr_ex_cyanosis')}`);
+
     const sysFields = [];
-    if(val('cr_sys_cvs')) sysFields.push(`CVS: ${val('cr_sys_cvs')}`);
-    if(val('cr_sys_cns')) sysFields.push(`CNS: ${val('cr_sys_cns')}`);
-    if(val('cr_sys_rs')) sysFields.push(`RS: ${val('cr_sys_rs')}`);
-    if(val('cr_sys_pa')) sysFields.push(`P/A: ${val('cr_sys_pa')}`);
-  
+    if (val('cr_sys_cvs')) sysFields.push(`CVS: ${val('cr_sys_cvs')}`);
+    if (val('cr_sys_cns')) sysFields.push(`CNS: ${val('cr_sys_cns')}`);
+    if (val('cr_sys_rs')) sysFields.push(`RS: ${val('cr_sys_rs')}`);
+    if (val('cr_sys_pa')) sysFields.push(`P/A: ${val('cr_sys_pa')}`);
+
     const ex = exFields.join(', ');
     const sys = sysFields.join(', ');
     const local = val('cr_ex_local');
-  
-    if(ex || sys) details.push(`<strong>Examination:</strong> Gen: ${ex || '—'} | Sys: ${sys || '—'}`);
-    if(local) details.push(`<strong>Local Examination:</strong> ${local}`);
-    
-    // Diag/Treat
+
+    if (ex || sys) details.push(`Examination: Gen: ${ex || '—'} | Sys: ${sys || '—'}`);
+    if (local) details.push(`Local Examination: ${local}`);
+
     const diag = val('cr_diagnosis'), miasm = val('cr_miasmatic'), inv = val('cr_investigation'), fu = val('cr_followup'), hahn = val('cr_hahnemannian');
-    if(diag||miasm||inv||fu||hahn) details.push(`<strong>Diagnosis:</strong> ${diag} (Miasm: ${miasm}, Hahnemannian: ${hahn || '—'}). Investigations: ${inv}. Follow-up: ${fu ? fmtDate(fu) : '—'}`);
-  
+    if (diag || miasm || inv || fu || hahn) {
+      details.push(`Diagnosis: ${diag || '—'} (Miasm: ${miasm || '—'}, Hahnemannian: ${hahn || '—'}). Investigations: ${inv || '—'}.`);
+    }
+
     const rx = val('cr_prescription');
-    
+
     if (details.length === 0 && !rx) {
       toast('Cannot save empty case record. Please fill in at least one clinical detail or prescription.', 'error');
       return;
     }
-    
-    const keys = [
-      'cr_opd', 'cr_physician', 'cr_cc_location', 'cr_cc_sensation', 'cr_cc_modalities', 
-      'cr_cc_concomitant', 'cr_assoc_complaints', 'cr_pg_appetite', 'cr_pg_thirst', 
-      'cr_pg_likes', 'cr_pg_dislikes', 'cr_pg_stool', 'cr_pg_urine', 'cr_pg_perspiration', 
-      'cr_pg_thermals', 'cr_pg_factors', 'cr_pg_sleep', 'cr_pg_dreams', 'cr_mh_family', 
-      'cr_mh_past', 'cr_mh_female', 'cr_mh_addictions', 'cr_bd_ante', 'cr_bd_natal', 
-      'cr_bd_post', 'cr_bd_immunisation', 'cr_bd_milestones', 'cr_bd_mother', 
-      'cr_mental_generals', 'cr_ex_height', 'cr_ex_weight', 'cr_ex_build', 'cr_ex_temp', 
-      'cr_ex_pulse', 'cr_ex_bp', 'cr_ex_rr', 'cr_ex_spo2', 'cr_ex_pallor', 'cr_ex_skin', 
-      'cr_ex_tongue', 'cr_ex_lymph', 'cr_ex_oedema', 'cr_ex_cyanosis', 'cr_sys_cvs', 
-      'cr_sys_cns', 'cr_sys_rs', 'cr_sys_pa', 'cr_ex_local', 'cr_diagnosis', 
-      'cr_miasmatic', 'cr_investigation', 'cr_followup', 'cr_prescription', 'cr_hahnemannian'
-    ];
-    
-    const pData = {};
-    keys.forEach(key => {
-      pData[key] = val(key);
-    });
 
-    const data = {
-      note: details.join('<br><br>'),
-      remedy: rx,
-      potency: "",
-      visit_date: new Date().toISOString()
-    };
-    
-    await API.addTimeline(id, data);
-    
+    if (saveBtn) {
+      saveBtn.disabled = true;
+      saveBtn.textContent = 'Saving...';
+    }
+
+    const pData = {};
+    PROFORMA_KEYS.forEach(key => { pData[key] = val(key); });
+    pData.cr_hahnemannian = hahn;
+
     const p = await API.getPatient(id);
+    const existingFirst = (p.timeline || []).find(t => t.visit_type === 'first_consultation');
+
+    const timelinePayload = {
+      note: details.join('\n\n'),
+      remedy: rx,
+      potency: '',
+      dosage: '',
+      visit_type: 'first_consultation',
+      next_followup: fu || null,
+      visit_date: existingFirst ? toInputDate(existingFirst.visit_date) : today()
+    };
+
+    if (existingFirst) {
+      await API.updateTimeline(id, existingFirst.id, timelinePayload);
+    } else {
+      await API.addTimeline(id, timelinePayload);
+    }
+
     p.proforma_data = pData;
     if (hahn) {
       p.hahnemannian_classification = hahn;
     }
     await API.updatePatient(id, p);
-    
-    toast('Comprehensive Case Record Saved', 'success');
+
+    toast('1st Consultation Proforma Saved', 'success');
     closeModal('caseRecordModal');
+    if (document.getElementById('viewPatientModal')?.classList.contains('active')) {
+      viewPatient(id);
+    }
     loadPatients();
-  } catch(err) {
+  } catch (err) {
     toast(err.message, 'error');
+  } finally {
+    if (saveBtn) {
+      saveBtn.disabled = false;
+      saveBtn.innerHTML = origBtnHtml;
+    }
   }
 }
+
+/* ── Follow-up Split-Pane Window Functions ── */
+function populateRemedyDatalist() {
+  const dl = document.getElementById('fu_remedy_list');
+  if (!dl || dl.options.length > 0) return;
+  if (typeof REMEDIES !== 'undefined' && Array.isArray(REMEDIES)) {
+    dl.innerHTML = REMEDIES.map(r => `<option value="${escapeHtml(r.name)}">${escapeHtml(r.latin)} (${escapeHtml(r.category)})</option>`).join('');
+  }
+}
+
+window.switchFollowUpMobilePane = function(view) {
+  const body = document.getElementById('fu_split_body');
+  if (body) body.setAttribute('data-mobile-view', view);
+  document.getElementById('fu_mob_tab_form')?.classList.toggle('active', view === 'form');
+  document.getElementById('fu_mob_tab_timeline')?.classList.toggle('active', view === 'timeline');
+};
+
+window.toggleFollowUpSort = function() {
+  followUpSortAsc = !followUpSortAsc;
+  const lbl = document.getElementById('fu_sort_label');
+  if (lbl) lbl.textContent = followUpSortAsc ? 'Oldest First' : 'Newest First';
+  renderFollowUpPastPane();
+};
+
+window.selectFollowUpProgress = function(btn) {
+  const val = btn.getAttribute('data-val');
+  const hidden = document.getElementById('fu_progress');
+  const wasActive = btn.classList.contains('active');
+  document.querySelectorAll('.fu-progress-pill').forEach(p => {
+    p.classList.remove('active');
+    p.setAttribute('aria-checked', 'false');
+  });
+  if (!wasActive) {
+    btn.classList.add('active');
+    btn.setAttribute('aria-checked', 'true');
+    if (hidden) hidden.value = val;
+  } else if (hidden) {
+    hidden.value = '';
+  }
+};
+
+window.setFollowUpPotency = function(potency) {
+  const el = document.getElementById('fu_potency');
+  if (el) {
+    el.value = potency;
+    el.focus();
+  }
+};
+
+window.copyTimelineRemedy = function(remedy, potency, dosage) {
+  document.getElementById('fu_remedy').value = remedy || '';
+  document.getElementById('fu_potency').value = potency || '';
+  document.getElementById('fu_dosage').value = dosage || '';
+  switchFollowUpMobilePane('form');
+  toast(`Copied ${remedy}${potency ? ' ' + potency : ''} into new visit`, 'info', 2200);
+};
+
+function renderFollowUpPastPane() {
+  const pane = document.getElementById('fu_past_timeline_pane');
+  if (!pane || !currentFollowUpPatient) return;
+  const editingTid = document.getElementById('fu_tid').value || null;
+  const total = (currentFollowUpPatient.timeline || []).length;
+  document.getElementById('fu_past_count').textContent = `${total} ${total === 1 ? 'Visit' : 'Visits'}`;
+  document.getElementById('fu_mob_tl_count').textContent = String(total);
+
+  const snapshot = buildProformaSnapshotHtml(currentFollowUpPatient, { showEditProformaBtn: false });
+  const tlHtml = renderClinicalTimelineHtml(currentFollowUpPatient, {
+    sortAsc: followUpSortAsc,
+    showCopyRemedy: true,
+    showEditDelete: true,
+    editingTid,
+    fromFollowUpModal: true
+  });
+  pane.innerHTML = snapshot + tlHtml;
+}
+
+window.resetFollowUpFormToNew = function() {
+  document.getElementById('followUpForm').reset();
+  document.getElementById('fu_tid').value = '';
+  document.getElementById('fu_visit_date').value = today();
+  document.getElementById('fu_visit_type').value = 'follow_up';
+  document.getElementById('fu_progress').value = '';
+  document.querySelectorAll('.fu-progress-pill').forEach(p => {
+    p.classList.remove('active');
+    p.setAttribute('aria-checked', 'false');
+  });
+  const total = currentFollowUpPatient && currentFollowUpPatient.timeline ? currentFollowUpPatient.timeline.length : 0;
+  document.getElementById('fu_header_label').textContent = 'Add Follow-up Visit';
+  document.getElementById('fu_form_pane_title').textContent = 'Log New Visit Details';
+  document.getElementById('fu_visit_num_badge').textContent = `Visit #${total + 1}`;
+  document.getElementById('fu_submit_label').textContent = 'Save Follow-up Visit';
+  document.getElementById('fu_reset_btn').style.display = 'none';
+  renderFollowUpPastPane();
+};
+
+async function openFollowUpModal(patientId, editTimelineId = null) {
+  populateRemedyDatalist();
+  try {
+    const p = await API.getPatient(patientId);
+    currentFollowUpPatient = p;
+    document.getElementById('fu_pid').value = p.id;
+    document.getElementById('fu_patient_meta').innerHTML = `
+      <strong>${escapeHtml(p.name)}</strong>
+      <span class="badge badge-primary" style="font-size:0.68rem;">${escapeHtml(p.id)}</span>
+      <span>${p.age || '—'} yrs · ${escapeHtml(p.gender || '—')}</span>
+      ${p.chief_complaint ? `<span>· Chief Complaint: <strong>${escapeHtml(p.chief_complaint)}</strong></span>` : ''}
+    `;
+
+    resetFollowUpFormToNew();
+
+    if (editTimelineId !== null) {
+      const ordered = getOrderedTimeline(p.timeline, true);
+      const target = ordered.find(item => String(item.id) === String(editTimelineId));
+      if (target) {
+        document.getElementById('fu_tid').value = target.id;
+        document.getElementById('fu_visit_date').value = toInputDate(target.visit_date) || today();
+        document.getElementById('fu_visit_type').value = target.visit_type || 'follow_up';
+        document.getElementById('fu_next_followup').value = toInputDate(target.next_followup);
+        document.getElementById('fu_observations').value = target.observations || '';
+        document.getElementById('fu_remedy').value = target.remedy || '';
+        document.getElementById('fu_potency').value = target.potency || '';
+        document.getElementById('fu_dosage').value = target.dosage || '';
+        document.getElementById('fu_note').value = (target.note || '').replace(/<br\s*\/?>/gi, '\n').replace(/<\/?strong>/gi, '');
+
+        if (target.progress) {
+          document.getElementById('fu_progress').value = target.progress;
+          document.querySelectorAll('.fu-progress-pill').forEach(btn => {
+            const match = btn.getAttribute('data-val') === target.progress;
+            btn.classList.toggle('active', match);
+            btn.setAttribute('aria-checked', match ? 'true' : 'false');
+          });
+        }
+
+        document.getElementById('fu_header_label').textContent = `Edit Visit #${target._visitNumber}`;
+        document.getElementById('fu_form_pane_title').textContent = `Editing Visit #${target._visitNumber}`;
+        document.getElementById('fu_visit_num_badge').textContent = `Visit #${target._visitNumber}`;
+        document.getElementById('fu_submit_label').textContent = 'Update Visit Info';
+        document.getElementById('fu_reset_btn').style.display = 'inline-flex';
+        renderFollowUpPastPane();
+      }
+    }
+
+    switchFollowUpMobilePane('form');
+    openModal('followUpModal');
+  } catch (e) {
+    toast(e.message || 'Failed to load patient timeline', 'error');
+  }
+}
+
+async function saveFollowUpVisit(e) {
+  e.preventDefault();
+  const pid = document.getElementById('fu_pid').value;
+  const tid = document.getElementById('fu_tid').value;
+  const submitBtn = document.getElementById('fu_submit_btn');
+  const submitLabel = document.getElementById('fu_submit_label');
+
+  const payload = {
+    visit_date: document.getElementById('fu_visit_date').value || today(),
+    visit_type: document.getElementById('fu_visit_type').value || 'follow_up',
+    next_followup: document.getElementById('fu_next_followup').value || null,
+    progress: document.getElementById('fu_progress').value || '',
+    observations: document.getElementById('fu_observations').value.trim(),
+    remedy: document.getElementById('fu_remedy').value.trim(),
+    potency: document.getElementById('fu_potency').value.trim(),
+    dosage: document.getElementById('fu_dosage').value.trim(),
+    note: document.getElementById('fu_note').value.trim()
+  };
+
+  if (!payload.note && !payload.observations && !payload.remedy) {
+    toast('Please enter symptom changes, visit notes, or a prescribed remedy.', 'error');
+    return;
+  }
+
+  const prevLabel = submitLabel.textContent;
+  submitBtn.disabled = true;
+  submitLabel.textContent = 'Saving...';
+
+  try {
+    if (tid) {
+      await API.updateTimeline(pid, tid, payload);
+      toast('Follow-up visit updated', 'success');
+    } else {
+      await API.addTimeline(pid, payload);
+      toast('Follow-up visit added to timeline', 'success');
+    }
+
+    const refreshed = await API.getPatient(pid);
+    currentFollowUpPatient = refreshed;
+
+    if (document.getElementById('viewPatientModal')?.classList.contains('active')) {
+      viewPatient(pid);
+    }
+    if (document.getElementById('caseRecordModal')?.classList.contains('active') && document.getElementById('cr_pid').value === pid) {
+      renderProformaFollowupsSection(refreshed);
+    }
+    closeModal('followUpModal');
+    loadPatients();
+  } catch (err) {
+    toast(err.message || 'Failed to save follow-up visit', 'error');
+  } finally {
+    submitBtn.disabled = false;
+    submitLabel.textContent = prevLabel;
+  }
+}
+
+async function deleteTimelineVisit(pid, tid) {
+  if (!confirm('Delete this visit from the treatment timeline? This cannot be undone.')) return;
+  try {
+    await API.deleteTimeline(pid, tid);
+    toast('Visit removed from timeline', 'warning');
+    const refreshed = await API.getPatient(pid);
+    currentFollowUpPatient = refreshed;
+    if (document.getElementById('followUpModal')?.classList.contains('active')) {
+      if (document.getElementById('fu_tid').value === String(tid)) {
+        resetFollowUpFormToNew();
+      } else {
+        renderFollowUpPastPane();
+      }
+    }
+    if (document.getElementById('viewPatientModal')?.classList.contains('active')) {
+      viewPatient(pid);
+    }
+    if (document.getElementById('caseRecordModal')?.classList.contains('active') && document.getElementById('cr_pid').value === pid) {
+      renderProformaFollowupsSection(refreshed);
+    }
+    loadPatients();
+  } catch (err) {
+    toast(err.message || 'Failed to delete visit', 'error');
+  }
+}
+
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') {
+    const order = ['followUpModal', 'caseRecordModal', 'viewPatientModal', 'rxModal', 'addPatientModal'];
+    for (const mid of order) {
+      const el = document.getElementById(mid);
+      if (el && el.classList.contains('active')) {
+        closeModal(mid);
+        break;
+      }
+    }
+  }
+});
 
 async function showQR(id){
   try{
@@ -1781,75 +2837,80 @@ async function showQR(id){
 async function viewPatient(id){
   try{
     const p=await API.getPatient(id);
-    document.getElementById('vpName').innerHTML=`${p.name} <span class="badge badge-primary" style="margin-left:0.5rem;font-size:0.7rem;vertical-align:middle">${p.id}</span>`;
-    let h=`<div style="display:grid;grid-template-columns:repeat(4, 1fr);gap:1rem;margin-bottom:1.5rem">
-      <div class="card" style="padding:1rem"><div style="font-size:0.7rem;color:var(--text-muted);text-transform:uppercase">Age/Gender</div><div style="font-weight:600">${p.age||'—'} / ${p.gender||'—'}</div></div>
-      <div class="card" style="padding:1rem"><div style="font-size:0.7rem;color:var(--text-muted);text-transform:uppercase">Contact</div><div style="font-weight:600">${p.phone||'—'}</div></div>
-      <div class="card" style="padding:1rem"><div style="font-size:0.7rem;color:var(--text-muted);text-transform:uppercase">Blood</div><div style="font-weight:600">${p.blood_group||'—'}</div></div>
-      <div class="card" style="padding:1rem"><div style="font-size:0.7rem;color:var(--text-muted);text-transform:uppercase">Hahnemannian</div><div style="font-weight:600">${p.hahnemannian_classification||'—'}</div></div>
+    document.getElementById('vpName').innerHTML=`${escapeHtml(p.name)} <span class="badge badge-primary" style="margin-left:0.5rem;font-size:0.7rem;vertical-align:middle">${escapeHtml(p.id)}</span>`;
+    const vpProformaBtn = document.getElementById('vpProformaBtn');
+    if (vpProformaBtn) vpProformaBtn.onclick = () => openCaseRecord(p.id);
+    const vpAddFuBtn = document.getElementById('vpAddFollowUpBtn');
+    if (vpAddFuBtn) vpAddFuBtn.onclick = () => openFollowUpModal(p.id);
+
+    let h=`<div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(150px, 1fr));gap:1rem;margin-bottom:1.5rem">
+      <div class="card" style="padding:1rem;cursor:default"><div style="font-size:0.7rem;color:var(--text-muted);text-transform:uppercase">Age/Gender</div><div style="font-weight:600">${p.age||'—'} / ${escapeHtml(p.gender||'—')}</div></div>
+      <div class="card" style="padding:1rem;cursor:default"><div style="font-size:0.7rem;color:var(--text-muted);text-transform:uppercase">Contact</div><div style="font-weight:600">${escapeHtml(p.phone||'—')}</div></div>
+      <div class="card" style="padding:1rem;cursor:default"><div style="font-size:0.7rem;color:var(--text-muted);text-transform:uppercase">Blood</div><div style="font-weight:600">${escapeHtml(p.blood_group||'—')}</div></div>
+      <div class="card" style="padding:1rem;cursor:default"><div style="font-size:0.7rem;color:var(--text-muted);text-transform:uppercase">Hahnemannian</div><div style="font-weight:600">${escapeHtml(p.hahnemannian_classification||'—')}</div></div>
     </div>`;
-    h+=`<div style="margin-bottom:1.5rem"><h4 style="font-size:1rem;margin-bottom:0.5rem;display:flex;align-items:center;gap:0.4rem"><span class="material-symbols-outlined" style="color:var(--primary);font-size:18px">healing</span> Chief Complaint</h4><div class="card" style="padding:1rem;font-size:0.95rem">${p.chief_complaint||'—'}</div></div>`;
-    h+=`<div style="margin-bottom:1.5rem"><h4 style="font-size:1rem;margin-bottom:0.5rem;display:flex;align-items:center;gap:0.4rem"><span class="material-symbols-outlined" style="color:var(--primary);font-size:18px">history_edu</span> Medical History</h4><div class="card" style="padding:1rem;font-size:0.95rem">${p.history||'—'}</div></div>`;
-    h+=`<div style="margin-bottom:1.5rem"><h4 style="font-size:1rem;margin-bottom:0.5rem;display:flex;align-items:center;gap:0.4rem"><span class="material-symbols-outlined" style="color:var(--secondary);font-size:18px">note_alt</span> Doctor Notes</h4><div class="card" style="padding:1rem;font-size:0.95rem">${p.notes||'—'}</div></div>`;
+    h+=`<div style="margin-bottom:1.5rem"><h4 style="font-size:1rem;margin-bottom:0.5rem;display:flex;align-items:center;gap:0.4rem"><span class="material-symbols-outlined" style="color:var(--primary);font-size:18px" aria-hidden="true">healing</span> Chief Complaint</h4><div class="card" style="padding:1rem;font-size:0.95rem;cursor:default">${escapeHtml(p.chief_complaint||'—')}</div></div>`;
+    h+=`<div style="margin-bottom:1.5rem"><h4 style="font-size:1rem;margin-bottom:0.5rem;display:flex;align-items:center;gap:0.4rem"><span class="material-symbols-outlined" style="color:var(--primary);font-size:18px" aria-hidden="true">history_edu</span> Medical History</h4><div class="card" style="padding:1rem;font-size:0.95rem;cursor:default">${escapeHtml(p.history||'—')}</div></div>`;
+    h+=`<div style="margin-bottom:1.5rem"><h4 style="font-size:1rem;margin-bottom:0.5rem;display:flex;align-items:center;gap:0.4rem"><span class="material-symbols-outlined" style="color:var(--secondary);font-size:18px" aria-hidden="true">note_alt</span> Doctor Notes</h4><div class="card" style="padding:1rem;font-size:0.95rem;cursor:default">${escapeHtml(p.notes||'—')}</div></div>`;
     
     if(p.prescriptions&&p.prescriptions.length){
-      h+=`<div style="margin-bottom:1.5rem"><h4 style="font-size:1rem;margin-bottom:0.5rem;display:flex;align-items:center;gap:0.4rem"><span class="material-symbols-outlined" style="color:var(--primary);font-size:18px">prescriptions</span> Issued Prescriptions</h4>`;
+      h+=`<div style="margin-bottom:1.5rem"><h4 style="font-size:1rem;margin-bottom:0.5rem;display:flex;align-items:center;gap:0.4rem"><span class="material-symbols-outlined" style="color:var(--primary);font-size:18px" aria-hidden="true">prescriptions</span> Issued Prescriptions</h4>`;
       p.prescriptions.forEach(rx=>{
         let meds=[];
         try{meds=typeof rx.medicines==='string'?JSON.parse(rx.medicines):rx.medicines||[];}catch(e){}
-        h+=`<div class="card" style="padding:1rem;margin-bottom:0.75rem;border-left:3px solid var(--secondary)">
+        h+=`<div class="card" style="padding:1rem;margin-bottom:0.75rem;border-left:3px solid var(--secondary);cursor:default">
           <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.5rem;flex-wrap:wrap;gap:0.5rem;">
             <span class="text-xs text-muted" style="font-weight:600;">Issued: ${fmtDate(rx.issued_at)}</span>
-            ${rx.follow_up?`<span class="badge badge-warning" style="font-size:0.7rem;background:rgba(245,158,11,0.1);color:#f59e0b;">Follow-up: ${fmtDate(rx.follow_up)}</span>`:''}
+            ${rx.follow_up?`<span class="badge badge-warning" style="font-size:0.7rem;">Follow-up: ${fmtDate(rx.follow_up)}</span>`:''}
           </div>
           ${meds.length?`<div style="display:flex;flex-wrap:wrap;gap:0.4rem;margin-bottom:0.5rem">
             ${meds.map(m=>`<span class="badge" style="background:rgba(13,148,136,0.1);color:var(--primary);font-size:0.75rem;padding:0.2rem 0.5rem;border-radius:999px">
-              <strong>${m.name}</strong>${m.potency?' — '+m.potency:''} ${m.dose?'| '+m.dose:''} ${m.qty?'× '+m.qty:''}
+              <strong>${escapeHtml(m.name)}</strong>${m.potency?' — '+escapeHtml(m.potency):''} ${m.dose?'| '+escapeHtml(m.dose):''} ${m.qty?'× '+escapeHtml(m.qty):''}
             </span>`).join('')}
           </div>`:''}
-          ${rx.instructions?`<p class="text-xs text-secondary-c" style="margin-top:0.25rem"><span class="material-symbols-outlined" style="font-size:12px;vertical-align:middle">notes</span> ${rx.instructions}</p>`:''}
+          ${rx.instructions?`<p class="text-xs text-secondary-c" style="margin-top:0.25rem"><span class="material-symbols-outlined" style="font-size:12px;vertical-align:middle" aria-hidden="true">notes</span> ${escapeHtml(rx.instructions)}</p>`:''}
         </div>`;
       });
       h+=`</div>`;
     }
     
     // ── Shared Documents & Reports Section ─────────────────
-    h+=`<div style="margin-bottom:1.5rem"><h4 style="font-size:1rem;margin-bottom:0.5rem;display:flex;align-items:center;gap:0.4rem"><span class="material-symbols-outlined" style="color:var(--primary);font-size:18px">description</span> Shared Documents &amp; Reports</h4>`;
+    h+=`<div style="margin-bottom:1.5rem"><h4 style="font-size:1rem;margin-bottom:0.5rem;display:flex;align-items:center;gap:0.4rem"><span class="material-symbols-outlined" style="color:var(--primary);font-size:18px" aria-hidden="true">description</span> Shared Documents &amp; Reports</h4>`;
     
     // Doctor Upload Box
-    h+=`<div class="card" style="padding:1rem; margin-bottom:0.75rem; background:rgba(255,255,255,0.01);">
-      <div style="font-size:0.82rem; font-weight:600; margin-bottom:0.5rem; color:var(--text); display:flex; align-items:center; gap:0.25rem;"><span class="material-symbols-outlined" style="font-size:15px;">upload_file</span> Upload Patient Document</div>
+    h+=`<div class="card" style="padding:1rem; margin-bottom:0.75rem; background:rgba(255,255,255,0.01); cursor:default;">
+      <div style="font-size:0.82rem; font-weight:600; margin-bottom:0.5rem; color:var(--text); display:flex; align-items:center; gap:0.25rem;"><span class="material-symbols-outlined" style="font-size:15px;" aria-hidden="true">upload_file</span> Upload Patient Document</div>
       <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(200px, 1fr)); gap:0.5rem; margin-bottom:0.5rem;">
         <div>
-          <label style="font-size:0.7rem; color:var(--text-muted); display:block; margin-bottom:0.15rem;">Record Name *</label>
+          <label for="dr_doc_name" style="font-size:0.7rem; color:var(--text-muted); display:block; margin-bottom:0.15rem;">Record Name *</label>
           <input class="form-input" id="dr_doc_name" placeholder="e.g. Lab Report, Scan" style="font-size:0.8rem; padding:0.4rem;">
         </div>
         <div>
-          <label style="font-size:0.7rem; color:var(--text-muted); display:block; margin-bottom:0.15rem;">Select File *</label>
+          <label for="dr_doc_file" style="font-size:0.7rem; color:var(--text-muted); display:block; margin-bottom:0.15rem;">Select File *</label>
           <input type="file" id="dr_doc_file" onchange="handleDocFileChange()" style="font-size:0.8rem; background:transparent; color:var(--text); width:100%;">
         </div>
       </div>
       <div style="margin-bottom:0.5rem;">
-        <label style="font-size:0.7rem; color:var(--text-muted); display:block; margin-bottom:0.15rem;">Notes / Diagnosis Detail</label>
+        <label for="dr_doc_notes" style="font-size:0.7rem; color:var(--text-muted); display:block; margin-bottom:0.15rem;">Notes / Diagnosis Detail</label>
         <input class="form-input" id="dr_doc_notes" placeholder="Add diagnosis, doctor notes..." style="font-size:0.8rem; padding:0.4rem;">
       </div>
       <div id="dr_doc_preview_container" style="display:none; margin-top:0.75rem; margin-bottom:0.75rem; text-align:center;">
         <img id="dr_doc_preview" style="max-height:150px; border-radius:8px; border:1px solid var(--border); box-shadow:var(--shadow-sm);" alt="File preview">
       </div>
-      <button onclick="uploadDocByDoctor('${p.id}')" id="dr_doc_btn" class="btn btn-sm btn-primary" style="font-size:0.75rem; padding:0.35rem 0.8rem;">
-        <span class="material-symbols-outlined" style="font-size:13px;">cloud_upload</span> Upload Report
+      <button type="button" onclick="uploadDocByDoctor('${p.id}')" id="dr_doc_btn" class="btn btn-sm btn-primary" style="font-size:0.75rem; padding:0.35rem 0.8rem;">
+        <span class="material-symbols-outlined" style="font-size:13px;" aria-hidden="true">cloud_upload</span> Upload Report
       </button>
     </div>`;
 
     // Doctor Docs List
     if(p.documents && p.documents.length) {
       p.documents.forEach(d => {
-        h+=`<div class="card" style="padding:0.75rem; margin-bottom:0.5rem; background:rgba(255,255,255,0.01); display:flex; flex-direction:column; gap:0.4rem; border-left:3px solid var(--secondary);">
+        h+=`<div class="card" style="padding:0.75rem; margin-bottom:0.5rem; background:rgba(255,255,255,0.01); display:flex; flex-direction:column; gap:0.4rem; border-left:3px solid var(--secondary); cursor:default;">
           <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:0.4rem;">
             <div>
               <div style="font-weight:600; font-size:0.85rem; display:flex; align-items:center; gap:0.25rem;">
-                <span class="material-symbols-outlined" style="font-size:14px; color:var(--primary);">description</span>
-                ${d.doc_name}
+                <span class="material-symbols-outlined" style="font-size:14px; color:var(--primary);" aria-hidden="true">description</span>
+                ${escapeHtml(d.doc_name)}
               </div>
               <div style="font-size:0.68rem; color:var(--text-muted); margin-top:0.1rem;">
                 Uploaded: ${fmtDate(d.uploaded_at)} · Shared by: <strong>${d.uploaded_by === 'doctor' ? 'You (Doctor)' : 'Patient'}</strong>
@@ -1857,17 +2918,17 @@ async function viewPatient(id){
             </div>
             <div style="display:flex; gap:0.3rem;">
               <a href="${d.file_path}" download="${d.doc_name.replace(/\s+/g, '_')}" class="btn btn-outline" style="font-size:0.68rem; padding:0.2rem 0.4rem; height: 26px; display:inline-flex; align-items:center; gap:0.15rem; color:var(--text-secondary);">
-                <span class="material-symbols-outlined" style="font-size:11px;">download</span> Download
+                <span class="material-symbols-outlined" style="font-size:11px;" aria-hidden="true">download</span> Download
               </a>
-              <button onclick="editDocPrompt('${p.id}', ${d.id}, '${d.doc_name.replace(/'/g, "\\'")}', '${d.notes ? d.notes.replace(/'/g, "\\'") : ''}')" class="btn btn-outline" style="font-size:0.68rem; padding:0.2rem 0.4rem; height: 26px; display:inline-flex; align-items:center; gap:0.15rem; color:#f59e0b; border-color:rgba(245,158,11,0.3);">
-                <span class="material-symbols-outlined" style="font-size:11px;">edit</span> Edit
+              <button type="button" onclick="editDocPrompt('${p.id}', ${d.id}, '${d.doc_name.replace(/'/g, "\\'")}', '${d.notes ? d.notes.replace(/'/g, "\\'") : ''}')" class="btn btn-outline" style="font-size:0.68rem; padding:0.2rem 0.4rem; height: 26px; display:inline-flex; align-items:center; gap:0.15rem; color:#f59e0b; border-color:rgba(245,158,11,0.3);">
+                <span class="material-symbols-outlined" style="font-size:11px;" aria-hidden="true">edit</span> Edit
               </button>
-              <button onclick="deleteDocByDoctor('${p.id}', ${d.id})" class="btn" style="font-size:0.68rem; padding:0.2rem 0.4rem; height: 26px; display:inline-flex; align-items:center; gap:0.15rem; background:rgba(239,68,68,0.1); color:#ef4444; border:1px solid rgba(239,68,68,0.2);">
-                <span class="material-symbols-outlined" style="font-size:11px;">delete</span> Delete
+              <button type="button" onclick="deleteDocByDoctor('${p.id}', ${d.id})" class="btn" style="font-size:0.68rem; padding:0.2rem 0.4rem; height: 26px; display:inline-flex; align-items:center; gap:0.15rem; background:rgba(239,68,68,0.1); color:#ef4444; border:1px solid rgba(239,68,68,0.2);">
+                <span class="material-symbols-outlined" style="font-size:11px;" aria-hidden="true">delete</span> Delete
               </button>
             </div>
           </div>
-          ${d.notes ? `<div style="font-size:0.75rem; color:var(--text-secondary); background:rgba(255,255,255,0.01); border-left:2px solid var(--secondary); padding-left:0.4rem;">${d.notes}</div>` : ''}
+          ${d.notes ? `<div style="font-size:0.75rem; color:var(--text-secondary); background:rgba(255,255,255,0.01); border-left:2px solid var(--secondary); padding-left:0.4rem;">${escapeHtml(d.notes)}</div>` : ''}
         </div>`;
       });
     } else {
@@ -1875,18 +2936,25 @@ async function viewPatient(id){
     }
     h+=`</div>`;
     
-    if(p.timeline&&p.timeline.length){
-      h+=`<h4 style="font-size:1rem;margin-bottom:1rem;display:flex;align-items:center;gap:0.4rem"><span class="material-symbols-outlined" style="color:var(--primary);font-size:18px">timeline</span> Treatment Timeline</h4>`;
-      p.timeline.forEach(t=>{
-        h+=`<div class="card" style="padding:1rem;margin-bottom:0.75rem;border-left:3px solid var(--primary)">
-          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.5rem">
-            <span class="badge badge-primary">${t.remedy||''} ${t.potency||''}</span>
-            <span class="text-xs text-secondary-c">${fmtDate(t.visit_date)}</span>
-          </div>
-          <p class="text-sm">${t.note||''}</p>
-        </div>`;
-      });
-    }
+    // ── Treatment Timeline & Follow-up Section (Always visible) ─────────────────
+    const visitCount = (p.timeline && p.timeline.length) ? p.timeline.length : 0;
+    h+=`<section style="margin-bottom:1rem;">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:0.75rem;flex-wrap:wrap;margin-bottom:1rem;padding-bottom:0.65rem;border-bottom:1px solid var(--border);">
+        <h4 style="font-size:1.05rem;margin:0;display:flex;align-items:center;gap:0.45rem;">
+          <span class="material-symbols-outlined" style="color:var(--primary);font-size:20px" aria-hidden="true">timeline</span>
+          Treatment Timeline
+          <span class="badge badge-primary" style="font-size:0.7rem;">${visitCount} ${visitCount === 1 ? 'Visit' : 'Visits'}</span>
+        </h4>
+        <div style="display:flex;gap:0.45rem;flex-wrap:wrap;">
+          <button type="button" class="btn btn-sm btn-primary" onclick="openFollowUpModal('${p.id}')" style="display:inline-flex;align-items:center;gap:0.35rem;cursor:pointer;">
+            <span class="material-symbols-outlined" style="font-size:16px" aria-hidden="true">add_circle</span> Add Follow-up
+          </button>
+        </div>
+      </div>
+      ${buildProformaSnapshotHtml(p, { showEditProformaBtn: true })}
+      ${renderClinicalTimelineHtml(p, { sortAsc: false, showEditDelete: true })}
+    </section>`;
+
     document.getElementById('vpContent').innerHTML=h;
     openModal('viewPatientModal');
   }catch(e){toast(e.message,'error')}

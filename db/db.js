@@ -102,6 +102,18 @@ if (usePostgres) {
           return pgPool.query("ALTER TABLE medicine_stock ADD COLUMN IF NOT EXISTS reorder_needed BOOLEAN DEFAULT FALSE");
         })
         .then(() => {
+          return pgPool.query("ALTER TABLE timeline ADD COLUMN IF NOT EXISTS visit_type TEXT DEFAULT 'follow_up'");
+        })
+        .then(() => {
+          return pgPool.query("ALTER TABLE timeline ADD COLUMN IF NOT EXISTS progress TEXT");
+        })
+        .then(() => {
+          return pgPool.query("ALTER TABLE timeline ADD COLUMN IF NOT EXISTS observations TEXT");
+        })
+        .then(() => {
+          return pgPool.query("ALTER TABLE timeline ADD COLUMN IF NOT EXISTS next_followup DATE");
+        })
+        .then(() => {
           return pgPool.query('SELECT COUNT(*) FROM patients');
         })
         .then((res) => {
@@ -248,14 +260,18 @@ function initSQLite() {
 
       sqliteDb.run(`
         CREATE TABLE IF NOT EXISTS timeline (
-          id          INTEGER PRIMARY KEY AUTOINCREMENT,
-          patient_id  TEXT REFERENCES patients(id) ON DELETE CASCADE,
-          visit_date  TEXT DEFAULT CURRENT_DATE,
-          note        TEXT,
-          remedy      TEXT,
-          potency     TEXT,
-          dosage      TEXT,
-          created_at  TEXT DEFAULT CURRENT_TIMESTAMP
+          id            INTEGER PRIMARY KEY AUTOINCREMENT,
+          patient_id    TEXT REFERENCES patients(id) ON DELETE CASCADE,
+          visit_date    TEXT DEFAULT CURRENT_DATE,
+          visit_type    TEXT DEFAULT 'follow_up',
+          progress      TEXT,
+          observations  TEXT,
+          note          TEXT,
+          remedy        TEXT,
+          potency       TEXT,
+          dosage        TEXT,
+          next_followup TEXT,
+          created_at    TEXT DEFAULT CURRENT_TIMESTAMP
         )
       `);
 
@@ -379,6 +395,11 @@ function initSQLite() {
       sqliteDb.run("ALTER TABLE medicine_stock ADD COLUMN reorder_needed INTEGER DEFAULT 0", (err) => {
         // Ignore error if column already exists
       });
+
+      sqliteDb.run("ALTER TABLE timeline ADD COLUMN visit_type TEXT DEFAULT 'follow_up'", () => {});
+      sqliteDb.run("ALTER TABLE timeline ADD COLUMN progress TEXT", () => {});
+      sqliteDb.run("ALTER TABLE timeline ADD COLUMN observations TEXT", () => {});
+      sqliteDb.run("ALTER TABLE timeline ADD COLUMN next_followup TEXT", () => {});
 
       sqliteDb.run(`
         CREATE TABLE IF NOT EXISTS push_subscriptions (

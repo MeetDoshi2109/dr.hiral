@@ -419,16 +419,24 @@ async function renderPatient(p) {
 
   // Treatment Timeline
   if (p.timeline && p.timeline.length) {
+    const esc = (s) => String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+    const fmtText = (s) => esc(String(s || '').replace(/<br\s*\/?>/gi, '\n').replace(/<\/?strong>/gi, '')).replace(/\n/g, '<br>');
+    const typeLabel = (vt) => vt === 'first_consultation' ? '1st Consultation' : vt === 'acute' ? 'Acute / SOS' : vt === 'review' ? 'Case Review' : vt === 'follow_up' ? 'Follow-up' : 'Consultation';
     h += `<div class="card reveal" style="margin-bottom:1rem;padding:1.25rem">
       <div class="section-title"><span class="material-symbols-outlined" style="color:var(--primary)">timeline</span> Treatment Timeline</div>
       <div class="timeline">`;
     p.timeline.forEach(t => {
       h += `<div class="timeline-item">
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.3rem;flex-wrap:wrap;gap:0.4rem">
-          <span class="badge badge-primary">Consultation</span>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.35rem;flex-wrap:wrap;gap:0.4rem">
+          <div style="display:flex;align-items:center;gap:0.35rem;flex-wrap:wrap;">
+            <span class="badge badge-primary">${typeLabel(t.visit_type)}</span>
+            ${t.progress ? `<span class="badge badge-secondary" style="font-size:0.7rem">${esc(t.progress)}</span>` : ''}
+            ${t.next_followup ? `<span class="badge badge-warning" style="font-size:0.7rem">Next Follow-up: ${fmtDate(t.next_followup)}</span>` : ''}
+          </div>
           <span class="text-secondary-c text-xs">${fmtDate(t.visit_date)}</span>
         </div>
-        <p class="text-sm text-secondary-c">${t.note || ''}</p>
+        ${t.observations ? `<p class="text-xs text-secondary-c" style="margin-bottom:0.35rem;"><strong>Observations:</strong> ${fmtText(t.observations)}</p>` : ''}
+        ${t.note ? `<p class="text-sm text-secondary-c">${fmtText(t.note)}</p>` : ''}
       </div>`;
     });
     h += `</div></div>`;

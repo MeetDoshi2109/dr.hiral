@@ -71,8 +71,17 @@ router.get('/:id', requirePatientOrDoctorAuth, async (req, res) => {
       return res.json({ ...patient, timeline: [], prescriptions: [], documents: [] });
     }
 
-    const { rows: timeline } = await db.query(
+    const { rows: timelineRows } = await db.query(
       'SELECT * FROM timeline WHERE patient_id=$1 ORDER BY visit_date DESC', [req.params.id]);
+    const timeline = timelineRows.slice().sort((a, b) => {
+      const da = new Date(a.visit_date || a.created_at || 0).getTime();
+      const dbTime = new Date(b.visit_date || b.created_at || 0).getTime();
+      if (dbTime !== da) return dbTime - da;
+      const ca = new Date(a.created_at || 0).getTime();
+      const cb = new Date(b.created_at || 0).getTime();
+      if (cb !== ca) return cb - ca;
+      return String(b.id).localeCompare(String(a.id), undefined, { numeric: true });
+    });
     const { rows: prescriptions } = await db.query(
       'SELECT * FROM prescriptions WHERE patient_id=$1 ORDER BY issued_at DESC', [req.params.id]);
     const { rows: documents } = await db.query(
@@ -131,14 +140,85 @@ router.delete('/:id', requireAuth, async (req, res) => {
 // POST /api/patients/:id/timeline  — add timeline entry
 router.post('/:id/timeline', requireAuth, async (req, res) => {
   try {
-    const { visit_date, note, remedy, potency, dosage } = req.body;
+    const {
+      visit_date,
+      note,
+      remedy,
+      potency,
+      dosage,
+      visit_type,
+      progress,
+      observations,
+      next_followup
+    } = req.body;
     const { rows } = await db.query(
-      `INSERT INTO timeline (patient_id,visit_date,note,remedy,potency,dosage)
-       VALUES ($1,$2,$3,$4,$5,$6) RETURNING *`,
-      [req.params.id, visit_date||new Date(), note, remedy, potency, dosage]
+      `INSERT INTO timeline (patient_id,visit_date,note,remedy,potency,dosage,visit_type,progress,observations,next_followup)
+       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10) RETURNING *`,
+      [
+        req.params.id,
+        visit_date || new Date().toISOString().split('T')[0],
+        note || '',
+        remedy || '',
+        potency || '',
+        dosage || '',
+        visit_type || 'follow_up',
+        progress || '',
+        observations || '',
+        next_followup || null
+      ]
     );
     await db.query('UPDATE patients SET last_visit=NOW() WHERE id=$1', [req.params.id]);
     res.status(201).json(rows[0]);
+  } catch (e) { res.status(500).json({ error: e.message }); }
+});
+
+// PUT /api/patients/:id/timeline/:tid  — update timeline entry
+router.put('/:id/timeline/:tid', requireAuth, async (req, res) => {
+  try {
+    const { rows: existing } = await db.query('SELECT * FROM timeline WHERE id=$1', [req.params.tid]);
+    if (!existing.length || String(existing[0].patient_id) !== String(req.params.id)) {
+      return res.status(404).json({ error: 'Timeline visit entry not found' });
+    }
+    const {
+      visit_date,
+      note,
+      remedy,
+      potency,
+      dosage,
+      visit_type,
+      progress,
+      observations,
+      next_followup
+    } = req.body;
+    const { rows } = await db.query(
+      `UPDATE timeline SET visit_date=$1, note=$2, remedy=$3, potency=$4, dosage=$5, visit_type=$6, progress=$7, observations=$8, next_followup=$9
+       WHERE id=$10 RETURNING *`,
+      [
+        visit_date || existing[0].visit_date || new Date().toISOString().split('T')[0],
+        note !== undefined ? (note || '') : (existing[0].note || ''),
+        remedy !== undefined ? (remedy || '') : (existing[0].remedy || ''),
+        potency !== undefined ? (potency || '') : (existing[0].potency || ''),
+        dosage !== undefined ? (dosage || '') : (existing[0].dosage || ''),
+        visit_type || existing[0].visit_type || 'follow_up',
+        progress !== undefined ? (progress || '') : (existing[0].progress || ''),
+        observations !== undefined ? (observations || '') : (existing[0].observations || ''),
+        next_followup !== undefined ? (next_followup || null) : (existing[0].next_followup || null),
+        req.params.tid
+      ]
+    );
+    res.json(rows[0]);
+  } catch (e) { res.status(500).json({ error: e.message }); }
+});
+
+// DELETE /api/patients/:id/timeline/:tid  — delete timeline entry
+router.delete('/:id/timeline/:tid', requireAuth, async (req, res) => {
+  try {
+    const { rows: existing } = await db.query('SELECT * FROM timeline WHERE id=$1', [req.params.tid]);
+    if (!existing.length || String(existing[0].patient_id) !== String(req.params.id)) {
+      return res.status(404).json({ error: 'Timeline visit entry not found' });
+    }
+    await db.query('DELETE FROM timeline WHERE id=$1', [req.params.tid]);
+    res.json({ success: true });
   } catch (e) { res.status(500).json({ error: e.message }); }
 });
 
