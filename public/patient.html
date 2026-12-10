@@ -428,14 +428,53 @@ async function renderPatient(p) {
   // Treatment Timeline
   if (p.timeline && p.timeline.length) {
     const esc = (s) => String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
-    const fmtText = (s) => esc(String(s || '').replace(/<br\s*\/?>/gi, '\n').replace(/<\/?strong>/gi, '')).replace(/\n/g, '<br>');
+    const normalizeRaw = (s) => {
+      let out = String(s || '').replace(/<br\s*\/?>/gi, '\n').replace(/<\/?strong>/gi, '');
+      ['Chief Complaint:','Physical Generals:','History:','Birth details:','Mental Generals:','Examination:','Local Examination:','Diagnosis:','Investigations:','Assessment:','Plan:'].forEach(hdr => {
+        const re = new RegExp('([^\\n])(' + hdr.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ')', 'g');
+        out = out.replace(re, '$1\n$2');
+      });
+      return out.trim();
+    };
+    const renderPatientNote = (raw) => {
+      const text = normalizeRaw(raw);
+      if (!text) return '';
+      const lines = text.split(/\n+/).map(l => l.trim()).filter(Boolean);
+      const secHeaders = ['Chief Complaint','Diagnosis','Mental Generals','Physical Generals','History','Birth details','Examination','Local Examination'];
+      const matched = [];
+      const extra = [];
+      lines.forEach(line => {
+        const hit = secHeaders.find(h => line.toLowerCase().startsWith(h.toLowerCase() + ':'));
+        if (hit) matched.push({ title: hit, body: line.slice(hit.length + 1).trim() });
+        else extra.push(line);
+      });
+      const fmtLine = (l) => {
+        const kv = l.match(/^([A-Za-z][A-Za-z0-9\s/()&-]{1,30}):\s+(.+)$/);
+        return kv ? `<strong>${esc(kv[1])}:</strong> ${esc(kv[2])}` : esc(l);
+      };
+      if (matched.length) {
+        let out = '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:0.5rem;margin-top:0.45rem;">';
+        matched.forEach(m => {
+          out += `<div style="background:var(--bg-muted);border:1px solid var(--border);border-radius:var(--radius-sm);padding:0.55rem 0.7rem;font-size:0.8rem;line-height:1.45;">
+            <div style="font-size:0.68rem;font-weight:700;text-transform:uppercase;letter-spacing:0.04em;color:var(--primary);margin-bottom:0.25rem;">${esc(m.title)}</div>
+            <div class="text-secondary-c">${esc(m.body)}</div>
+          </div>`;
+        });
+        out += '</div>';
+        if (extra.length) {
+          out += `<div style="margin-top:0.45rem;font-size:0.83rem;line-height:1.5;" class="text-secondary-c">${extra.map(fmtLine).join('<br>')}</div>`;
+        }
+        return out;
+      }
+      return `<div style="background:var(--bg-muted);border-left:3px solid var(--primary);border-radius:var(--radius-sm);padding:0.55rem 0.75rem;margin-top:0.35rem;font-size:0.84rem;line-height:1.5;" class="text-secondary-c">${lines.map(fmtLine).join('<br>')}</div>`;
+    };
     const typeLabel = (vt) => vt === 'first_consultation' ? '1st Consultation' : vt === 'acute' ? 'Acute / SOS' : vt === 'review' ? 'Case Review' : vt === 'follow_up' ? 'Follow-up' : 'Consultation';
     h += `<div class="card reveal" style="margin-bottom:1rem;padding:1.25rem">
       <div class="section-title"><span class="material-symbols-outlined" style="color:var(--primary)">timeline</span> Treatment Timeline</div>
       <div class="timeline">`;
     p.timeline.forEach(t => {
       h += `<div class="timeline-item">
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.35rem;flex-wrap:wrap;gap:0.4rem">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.4rem;flex-wrap:wrap;gap:0.4rem">
           <div style="display:flex;align-items:center;gap:0.35rem;flex-wrap:wrap;">
             <span class="badge badge-primary">${typeLabel(t.visit_type)}</span>
             ${t.progress ? `<span class="badge badge-secondary" style="font-size:0.7rem">${esc(t.progress)}</span>` : ''}
@@ -443,8 +482,8 @@ async function renderPatient(p) {
           </div>
           <span class="text-secondary-c text-xs">${fmtDate(t.visit_date)}</span>
         </div>
-        ${t.observations ? `<p class="text-xs text-secondary-c" style="margin-bottom:0.35rem;"><strong>Observations:</strong> ${fmtText(t.observations)}</p>` : ''}
-        ${t.note ? `<p class="text-sm text-secondary-c">${fmtText(t.note)}</p>` : ''}
+        ${t.observations ? `<div style="background:var(--bg-muted);border-left:3px solid var(--info-color, #0369a1);border-radius:var(--radius-sm);padding:0.5rem 0.7rem;margin-bottom:0.4rem;font-size:0.82rem;line-height:1.45;" class="text-secondary-c"><strong style="display:block;font-size:0.68rem;text-transform:uppercase;letter-spacing:0.04em;margin-bottom:0.2rem;color:var(--text);">Observations</strong>${normalizeRaw(t.observations).split(/\n+/).map(l => esc(l)).join('<br>')}</div>` : ''}
+        ${t.note ? renderPatientNote(t.note) : ''}
       </div>`;
     });
     h += `</div></div>`;

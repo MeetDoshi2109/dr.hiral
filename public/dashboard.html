@@ -339,25 +339,110 @@
       margin-bottom: 0.6rem;
     }
     .tl-block {
-      font-size: 0.88rem;
+      font-size: 0.86rem;
       line-height: 1.55;
       color: var(--text);
-      margin-top: 0.45rem;
-      padding: 0.55rem 0.75rem;
+      margin-top: 0.5rem;
+      padding: 0.65rem 0.85rem;
       background: var(--bg-muted);
       border-radius: var(--radius-sm);
-      border-left: 2px solid var(--border);
-      white-space: pre-wrap;
+      border-left: 3px solid var(--border);
       word-break: break-word;
     }
     .tl-block-label {
-      display: block;
+      display: flex;
+      align-items: center;
+      gap: 0.3rem;
       font-size: 0.7rem;
       font-weight: 700;
       text-transform: uppercase;
       letter-spacing: 0.05em;
       color: var(--text-muted);
-      margin-bottom: 0.2rem;
+      margin-bottom: 0.35rem;
+    }
+    .tl-section-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 0.55rem;
+      margin-top: 0.5rem;
+    }
+    .tl-section-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 0.6rem 0.75rem;
+    }
+    .tl-section-title {
+      display: flex;
+      align-items: center;
+      gap: 0.3rem;
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--primary);
+      margin-bottom: 0.4rem;
+      padding-bottom: 0.28rem;
+      border-bottom: 1px solid var(--border);
+    }
+    .tl-kv-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
+    }
+    .tl-kv-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: 0.25rem 0.4rem;
+      font-size: 0.82rem;
+      line-height: 1.45;
+    }
+    .tl-kv-key {
+      font-weight: 600;
+      color: var(--text-secondary);
+      font-size: 0.76rem;
+    }
+    .tl-kv-val {
+      color: var(--text);
+    }
+    .tl-lines {
+      display: flex;
+      flex-direction: column;
+      gap: 0.3rem;
+      font-size: 0.85rem;
+      line-height: 1.5;
+      color: var(--text);
+    }
+    .tl-bullet-list {
+      margin: 0.2rem 0 0.2rem 1.1rem;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 0.22rem;
+    }
+    .tl-bullet-list li {
+      font-size: 0.84rem;
+      line-height: 1.45;
+      color: var(--text);
+    }
+    .tl-more-details {
+      margin-top: 0.55rem;
+    }
+    .tl-more-details summary {
+      cursor: pointer;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--primary);
+      user-select: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.25rem;
+      padding: 0.25rem 0.45rem;
+      border-radius: var(--radius-sm);
+    }
+    .tl-more-details summary:hover {
+      background: rgba(15, 118, 110, 0.08);
     }
     .proforma-snapshot-card {
       background: var(--bg-surface-alt);
@@ -2213,11 +2298,167 @@ function escapeHtml(str) {
     .replace(/'/g, '&#39;');
 }
 
-function formatClinicalText(str) {
+function normalizeClinicalRaw(str) {
   if (!str) return '';
-  // Normalize any legacy <br> tags safely before escaping
-  const normalized = String(str).replace(/<br\s*\/?>/gi, '\n').replace(/<\/?strong>/gi, '');
-  return escapeHtml(normalized).replace(/\n/g, '<br>');
+  let s = String(str)
+    .replace(/<br\s*\/?>/gi, '\n')
+    .replace(/<\/?strong>/gi, '');
+  // Insert line breaks before known proforma section headers if legacy HTML stripping concatenated them
+  const headers = [
+    'Chief Complaint:', 'Physical Generals:', 'History:', 'Birth details:',
+    'Mental Generals:', 'Examination:', 'Local Examination:', 'Diagnosis:',
+    'Investigations:', 'Assessment:', 'Plan:'
+  ];
+  headers.forEach(h => {
+    const escaped = h.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    s = s.replace(new RegExp('([^\\n])(' + escaped + ')', 'g'), '$1\n$2');
+  });
+  return s.trim();
+}
+
+function renderRichTextLines(str) {
+  const s = normalizeClinicalRaw(str);
+  if (!s) return '';
+  const lines = s.split(/\n+/).map(l => l.trim()).filter(Boolean);
+  let out = '';
+  let bullets = [];
+
+  const flushBullets = () => {
+    if (bullets.length) {
+      out += `<ul class="tl-bullet-list">${bullets.map(b => `<li>${formatKeyValLine(b)}</li>`).join('')}</ul>`;
+      bullets = [];
+    }
+  };
+
+  function formatKeyValLine(line) {
+    const kv = line.match(/^([A-Za-z][A-Za-z0-9\s/()&-]{1,32}):\s+(.+)$/);
+    if (kv) {
+      return `<span class="tl-kv-key">${escapeHtml(kv[1])}:</span> <span class="tl-kv-val">${escapeHtml(kv[2])}</span>`;
+    }
+    return escapeHtml(line);
+  }
+
+  lines.forEach(line => {
+    const bulletMatch = line.match(/^[-*•]\s+(.+)$/);
+    if (bulletMatch) {
+      bullets.push(bulletMatch[1]);
+    } else {
+      flushBullets();
+      out += `<div>${formatKeyValLine(line)}</div>`;
+    }
+  });
+  flushBullets();
+  return `<div class="tl-lines">${out}</div>`;
+}
+
+function parseClinicalSections(rawNote) {
+  const s = normalizeClinicalRaw(rawNote);
+  if (!s) return [];
+  const sectionConfig = [
+    { key: 'Chief Complaint', icon: 'personal_injury', color: 'var(--primary)', priority: 1 },
+    { key: 'Diagnosis', icon: 'stethoscope', color: 'var(--secondary)', priority: 1 },
+    { key: 'Mental Generals', icon: 'psychology', color: 'var(--secondary)', priority: 1 },
+    { key: 'Physical Generals', icon: 'directions_run', color: 'var(--primary)', priority: 2 },
+    { key: 'History', icon: 'history', color: 'var(--info-color)', priority: 2 },
+    { key: 'Birth details', icon: 'child_care', color: 'var(--info-color)', priority: 2 },
+    { key: 'Examination', icon: 'monitor_heart', color: 'var(--primary)', priority: 2 },
+    { key: 'Local Examination', icon: 'medical_information', color: 'var(--primary)', priority: 2 }
+  ];
+
+  const lines = s.split(/\n+/).map(l => l.trim()).filter(Boolean);
+  const matchedSections = [];
+  const unmatchedLines = [];
+
+  lines.forEach(line => {
+    const cfg = sectionConfig.find(c => line.toLowerCase().startsWith(c.key.toLowerCase() + ':'));
+    if (cfg) {
+      const body = line.slice(cfg.key.length + 1).trim();
+      matchedSections.push({ ...cfg, title: cfg.key, body });
+    } else {
+      unmatchedLines.push(line);
+    }
+  });
+
+  if (matchedSections.length === 0) return null;
+  if (unmatchedLines.length) {
+    matchedSections.push({
+      key: 'Additional Notes',
+      title: 'Additional Notes',
+      icon: 'notes',
+      color: 'var(--text-secondary)',
+      priority: 1,
+      body: unmatchedLines.join('\n')
+    });
+  }
+  return matchedSections;
+}
+
+function renderSectionBodyHtml(body) {
+  // Split comma/pipe/period-separated Key: Value pairs cleanly into readable rows, dropping empty '—' noise
+  const normalized = body.replace(/\s*\|\s*/g, ', ').replace(/\.\s+(?=[A-Z][A-Za-z\s/()]+:)/g, ', ');
+  const parts = normalized.split(/,\s*(?=[A-Za-z][A-Za-z0-9\s/()&-]{1,26}:)/);
+  const kvItems = [];
+  const plainItems = [];
+
+  parts.forEach(part => {
+    const trimmed = part.trim().replace(/\.$/, '');
+    if (!trimmed) return;
+    const m = trimmed.match(/^([A-Za-z][A-Za-z0-9\s/()&-]{1,28}):\s*(.+)$/);
+    if (m) {
+      const val = m[2].trim();
+      if (val && val !== '—' && val !== '—/—' && val !== '(Miasm: —, Hahnemannian: —)') {
+        kvItems.push({ k: m[1].trim(), v: val });
+      }
+    } else if (trimmed !== '—') {
+      plainItems.push(trimmed);
+    }
+  });
+
+  if (kvItems.length >= 2) {
+    return `<div class="tl-kv-list">
+      ${kvItems.map(it => `<div class="tl-kv-row"><span class="tl-kv-key">${escapeHtml(it.k)}:</span><span class="tl-kv-val">${escapeHtml(it.v)}</span></div>`).join('')}
+      ${plainItems.map(p => `<div class="tl-kv-row"><span class="tl-kv-val">${escapeHtml(p)}</span></div>`).join('')}
+    </div>`;
+  }
+  return renderRichTextLines(body);
+}
+
+function renderStructuredNoteHtml(noteText) {
+  if (!noteText) return '';
+  const sections = parseClinicalSections(noteText);
+  if (!sections) {
+    return `<div class="tl-block" style="border-left-color:var(--primary);">
+      <span class="tl-block-label">
+        <span class="material-symbols-outlined" style="font-size:14px;color:var(--primary)" aria-hidden="true">description</span>
+        Visit Notes &amp; Clinical Plan
+      </span>
+      ${renderRichTextLines(noteText)}
+    </div>`;
+  }
+
+  const renderCard = (sec) => `<div class="tl-section-card">
+    <div class="tl-section-title" style="color:${sec.color};">
+      <span class="material-symbols-outlined" style="font-size:14px" aria-hidden="true">${sec.icon}</span>
+      ${escapeHtml(sec.title)}
+    </div>
+    ${renderSectionBodyHtml(sec.body)}
+  </div>`;
+
+  const primarySecs = sections.filter(s => s.priority === 1);
+  const secondarySecs = sections.filter(s => s.priority !== 1);
+
+  if (sections.length <= 3 || primarySecs.length === 0) {
+    return `<div class="tl-section-grid">${sections.map(renderCard).join('')}</div>`;
+  }
+
+  return `<div class="tl-section-grid">${primarySecs.map(renderCard).join('')}</div>
+    ${secondarySecs.length ? `<details class="tl-more-details">
+      <summary>
+        <span class="material-symbols-outlined" style="font-size:15px" aria-hidden="true">unfold_more</span>
+        View full baseline case sections (${secondarySecs.length})
+      </summary>
+      <div class="tl-section-grid">${secondarySecs.map(renderCard).join('')}</div>
+    </details>` : ''}`;
 }
 
 function parseProformaData(raw) {
@@ -2339,11 +2580,15 @@ function buildProformaSnapshotHtml(patient, options = {}) {
         <div class="val">${escapeHtml(item.val)}</div>
       </div>`).join('')}
     </div>` : ''}
-    ${extraSections.length ? `<details style="margin-top:0.75rem;">
-      <summary style="cursor:pointer;font-size:0.78rem;font-weight:600;color:var(--primary);user-select:none;">View full 1st consultation proforma notes</summary>
-      <div style="margin-top:0.55rem;display:flex;flex-direction:column;gap:0.45rem;">
-        ${extraSections.map(s => `<div style="font-size:0.8rem;color:var(--text-secondary);background:var(--bg-surface);border:1px solid var(--border);border-radius:var(--radius-sm);padding:0.45rem 0.65rem;">
-          <strong style="color:var(--text);">${escapeHtml(s.title)}:</strong> ${escapeHtml(s.text)}
+    ${extraSections.length ? `<details class="tl-more-details">
+      <summary>
+        <span class="material-symbols-outlined" style="font-size:15px" aria-hidden="true">unfold_more</span>
+        View full 1st consultation proforma notes (${extraSections.length} sections)
+      </summary>
+      <div class="tl-section-grid" style="margin-top:0.5rem;">
+        ${extraSections.map(s => `<div class="tl-section-card">
+          <div class="tl-section-title">${escapeHtml(s.title)}</div>
+          ${renderSectionBodyHtml(s.text)}
         </div>`).join('')}
       </div>
     </details>` : ''}
@@ -2403,11 +2648,13 @@ function renderClinicalTimelineHtml(patient, options = {}) {
           </div>
         </div>
 
-        ${remedyParts.length || t.next_followup ? `<div class="tl-remedy-bar">
-          ${remedyParts.length ? `<span class="badge badge-primary" style="font-size:0.75rem;">
+        ${(t.remedy || t.potency || t.dosage || t.next_followup) ? `<div class="tl-remedy-bar">
+          ${t.remedy ? `<span class="badge badge-primary" style="font-size:0.75rem;">
             <span class="material-symbols-outlined" style="font-size:13px" aria-hidden="true">medication</span>
-            ${escapeHtml(t.remedy || 'Remedy')}${t.potency ? ' · ' + escapeHtml(t.potency) : ''}${t.dosage ? ' · ' + escapeHtml(t.dosage) : ''}
+            ${escapeHtml(t.remedy)}
           </span>` : ''}
+          ${t.potency ? `<span class="badge badge-secondary" style="font-size:0.74rem;">${escapeHtml(t.potency)}</span>` : ''}
+          ${t.dosage ? `<span class="badge badge-info" style="font-size:0.74rem;">${escapeHtml(t.dosage)}</span>` : ''}
           ${t.next_followup ? `<span class="badge badge-warning" style="font-size:0.72rem;">
             <span class="material-symbols-outlined" style="font-size:13px" aria-hidden="true">event</span>
             Next Follow-up: ${fmtDate(t.next_followup)}
@@ -2415,14 +2662,14 @@ function renderClinicalTimelineHtml(patient, options = {}) {
         </div>` : ''}
 
         ${t.observations ? `<div class="tl-block" style="border-left-color:var(--info-color);">
-          <span class="tl-block-label">Symptom Changes &amp; Observations</span>
-          ${formatClinicalText(t.observations)}
+          <span class="tl-block-label">
+            <span class="material-symbols-outlined" style="font-size:14px;color:var(--info-color)" aria-hidden="true">clinical_notes</span>
+            Symptom Changes &amp; Observations
+          </span>
+          ${renderRichTextLines(t.observations)}
         </div>` : ''}
 
-        ${t.note ? `<div class="tl-block" style="border-left-color:var(--primary);">
-          <span class="tl-block-label">Visit Notes &amp; Plan</span>
-          ${formatClinicalText(t.note)}
-        </div>` : ''}
+        ${t.note ? renderStructuredNoteHtml(t.note) : ''}
       </article>`;
     }).join('')}
   </div>`;
